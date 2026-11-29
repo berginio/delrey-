@@ -6168,6 +6168,24 @@ async function inboxCheck(force) {
     try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
     if (add.length) { S.prefs = { ...S.prefs, events: (S.prefs.events || []).concat(add) }; eventsChanged(add.length === 1 ? `Termin von Claude eingetragen: ${evTitle(add[0])}` : `${add.length} Termine von Claude eingetragen, Plan angepasst`); }
   }
+  // Mengen in einem eingeplanten Gericht ändern ("plan": { slot: "dinner", set: { "Pommes frites": 520 } }), nur heute und nur, solange es noch nicht gegessen ist
+  const plIt = items.filter(it => it && it.id && it.plan && it.plan.slot && it.plan.set && !done.includes(it.id) && dOf(it) === S.today);
+  if (plIt.length) {
+    const sw = JSON.parse(JSON.stringify(S.prefs.swaps || {})), pfs = S.prefs.planFoods || {};
+    let hit = 0;
+    for (const it of plIt) {
+      const P = sw[S.today + ':' + it.plan.slot]; const st = (S.log.meals || {})[it.plan.slot];
+      if (!P || !P.plan || !Array.isArray(P.plan.items) || (st && st.state === 'eaten')) continue;
+      for (const [name, g] of Object.entries(it.plan.set)) {
+        const nm = v => normQ(v).replace(/[^a-z0-9]/g, '');
+        const x = P.plan.items.find(y => nm((pfs[y.k] || FOODS[y.k] || {}).n || '').startsWith(nm(name)));
+        if (x && +g >= 0) { x.g = Math.round(+g); hit++; }
+      }
+    }
+    done = done.concat(plIt.map(it => it.id));
+    try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
+    if (hit) { S.prefs = { ...S.prefs, swaps: sw }; Store.savePrefs(); computeToday(); toast('Mengen im eingeplanten Gericht von Claude angepasst'); }
+  }
   // Zutat tauschen ("swap": { from: "gnocchi", to: "wgnocchi" }): in den heute schon gegessenen Mahlzeiten, Nährwerte neu gerechnet
   const swIt = items.filter(it => it && it.id && it.swap && FOODS[it.swap.from] && FOODS[it.swap.to] && !done.includes(it.id) && dOf(it) === S.today);
   if (swIt.length) {
@@ -10167,7 +10185,7 @@ function mealMoveSet(iso, slot, hhmm) {
   document.addEventListener('touchcancel', () => { if (D && !D.on) reset(); else if (D) end(); });
   document.addEventListener('contextmenu', e => { if (D) e.preventDefault(); });
 })();
-if (/[?&]dbg\b/.test(location.search)) window.__np = { get S() { return S; }, get plan() { return todayPlan; }, get rem() { return todayRem; }, calcTargets, MEALS, FOODS, mealNameOf, rankBadge, RANKS, planDay, planPr, shoppingCycle, addDays, isoDate, computeToday, shopSnapSync, rankCompute, shopAskList, availOn, voiceParse, voiceHandle, Voice, ASR, vMatches, vNear, vSplitWord, vPrompt, vLex, Watch, watchBurnCheck, balanceItems };
+if (/[?&]dbg\b/.test(location.search)) window.__np = { get S() { return S; }, get plan() { return todayPlan; }, get rem() { return todayRem; }, calcTargets, MEALS, FOODS, mealNameOf, rankBadge, RANKS, planDay, planPr, shoppingCycle, addDays, isoDate, computeToday, shopSnapSync, rankCompute, shopAskList, availOn, voiceParse, voiceHandle, Voice, ASR, vMatches, vNear, vSplitWord, vPrompt, vLex, Watch, watchBurnCheck, balanceItems, inboxCheck };
 })();
 </script>
 

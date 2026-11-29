@@ -188,6 +188,16 @@
    "id": "2026-11-29-ehrmann-pudding",
    "d": "2026-11-29",
    "code": "DR+ Ehrmann High Protein Pudding Vanille (200 g) | 162 kcal | E 20 | KH 10 | F 5 | 13:45"
+  },
+  {
+   "id": "2026-11-29-plan-burgerbowl-pommes520",
+   "d": "2026-11-29!plan",
+   "plan": {
+    "slot": "dinner",
+    "set": {
+     "Pommes frites": 520
+    }
+   }
   }
  ]
 }
