@@ -2733,7 +2733,7 @@ function roundG(food, g) {
   const F = FOODS[food];
   if (g < 0.5) return 0;
   if (MAXG[food]) g = Math.min(g, MAXG[food]);
-  if (F.portion) return Math.round(g / 5) * 5;
+  if (F.portion && !F.pf) return Math.round(g / 5) * 5;
   if (F.grp === 'powder') return g < 8 ? 0 : Math.max(20, Math.round(g / 5) * 5); // mindestens ein kleiner Messlöffel
   if (F.piece) { const n = Math.round(g / F.piece); return n * F.piece; }
   if (g < 10) return Math.round(g);
@@ -3061,7 +3061,7 @@ function slotsFor(d, type, pr, hist) {
 function planFood(k, defs) {
   if (FOODS[k]) return true;
   const d = defs && defs[k]; if (!d) return false;
-  FOODS[k] = { n: d.n, nom: d.n, dat: d.n, kcal: +d.kcal || 0, p: +d.p || 0, c: +d.c || 0, f: +d.f || 0, fib: 0, cat: 'none', portion: true, unit: d.u === 'ml' ? 'ml' : 'g' };
+  FOODS[k] = { n: d.n, nom: d.n, dat: d.n, kcal: +d.kcal || 0, p: +d.p || 0, c: +d.c || 0, f: +d.f || 0, fib: 0, cat: 'none', portion: true, pf: true, unit: d.u === 'ml' ? 'ml' : 'g' };
   FOODS[k].leu = FOODS[k].p * LEU_PER_P;
   return true;
 }
@@ -3508,13 +3508,13 @@ function setArc(el, frac) {
 }
 function amount(it) {
   const F = FOODS[it.food];
-  if (F.portion) return it.g >= 115 ? 'Große Portion' : it.g <= 85 ? 'Kleine Portion' : '1 Portion';
+  if (F.portion && !F.pf) return it.g >= 115 ? 'Große Portion' : it.g <= 85 ? 'Kleine Portion' : '1 Portion';
   if (F.piece) { const n = Math.round(it.g / F.piece); return `${n} ${n === 1 ? F.pn[0] : F.pn[1]}`; }
   return `${fmt(it.g)} ${F.unit || 'g'}`;
 }
 function amountSub(it) {
   const F = FOODS[it.food], bits = [];
-  if (F.portion) return `Plan rechnet mit ca. ${fmt(Math.round(F.kcal * it.g / 100 / 10) * 10)} kcal`;
+  if (F.portion && !F.pf) return `Plan rechnet mit ca. ${fmt(Math.round(F.kcal * it.g / 100 / 10) * 10)} kcal`;
   if (F.piece && it.food !== 'banana' && it.food !== 'apple' && it.food !== 'orange') bits.push(`${fmt(it.g)} g`);
   if (F.spoon && !F.piece) { const n = it.g / F.spoon; const r = Math.round(n * 2) / 2; if (r >= 0.5) bits.push(`≈ ${String(r).replace('.', ',')} EL`); }
   const hh = hhMeasure(it); if (hh) bits.push(hh);
@@ -6456,7 +6456,7 @@ function bagList(slots) {
 /* ================= Mengen anpassen ================= */
 /* Im Tagesablauf: Mengen und Zutaten einer Mahlzeit so eintragen, wie man sie wirklich gegessen hat
    (z. B. die ganze 274-g-Packung Fleisch). Danach rechnet die App den Rest des Tages neu. */
-const seUnit = food => { const F = FOODS[food]; return F.portion ? { k: 'por', per: 100, step: .5, u: n => n === 1 ? 'Portion' : 'Portionen' } : F.piece ? { k: 'pc', per: F.piece, step: .5, u: n => n === 1 ? F.pn[0] : F.pn[1] } : { k: 'g', per: 1, step: 0, u: () => F.unit || 'g' }; };
+const seUnit = food => { const F = FOODS[food]; return F.portion && !F.pf ? { k: 'por', per: 100, step: .5, u: n => n === 1 ? 'Portion' : 'Portionen' } : F.piece ? { k: 'pc', per: F.piece, step: .5, u: n => n === 1 ? F.pn[0] : F.pn[1] } : { k: 'g', per: 1, step: 0, u: () => F.unit || 'g' }; };
 const seVal = it => { const U = seUnit(it.food); return U.k === 'g' ? Math.round(it.g) : Math.round(it.g / U.per * 2) / 2; };
 const seStep = it => { const U = seUnit(it.food); return U.k === 'g' ? (it.g < 60 ? 5 : 10) : U.step; };
 /* Nährwerte eines Gerichts gleich halten: änderst du eine Zutat, passen sich die anderen, noch nicht angefassten an
