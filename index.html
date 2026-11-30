@@ -2462,7 +2462,7 @@ function lockFoods(slots, pr) {
   const av = slots.avail; if (!av) return;
   const cnt = {};
   for (const sl of slots) {
-    if (sl.meal && !sl.buy && !sl.meal.portion && !mealAvail(sl.meal, av) && sl.spec && sl.spec.pool) {
+    if (sl.meal && !sl.buy && !sl.meal.portion && !sl.meal.pinned && !mealAvail(sl.meal, av) && sl.spec && sl.spec.pool) {
       const full = Object.keys(FOOD_CAP).filter(f => (cnt[f] || 0) >= FOOD_CAP[f]);
       const cands = [sl.spec.pref].concat(POOLS[sl.spec.pool] || [], CAP_ALT[sl.spec.pool] || []).filter((k, i, a) => k && a.indexOf(k) === i);
       let pick = null, fb = null;
@@ -3019,8 +3019,15 @@ function slotsFor(d, type, pr, hist) {
     if (isMain && mainCarb(sl.meal)) usedFam.add('carb:' + mainCarb(sl.meal));
     for (const it of sl.meal.items) if (FOODS[it[0]].grp === 'meat') usedFoods.add(it[0]);
   }
-  // Ohne Kochen: generell (Body Lab) oder für einzelne Mahlzeiten
+  // Fest gewählte Gerichte (z. B. Tage getauscht): ersetzen die Auswahl, Mengen rechnet der Plan wie sonst
   const dkey = isoDate(d);
+  const pinD = pr.mealPin && pr.mealPin[dkey];
+  if (pinD) for (const sl of slots) {
+    const k = pinD[sl.id]; if (!k || !MEALS[k] || sl.buy || sl.atWork) continue;
+    const m = resolveMeal(k, pr.taste, new Set()) || { ...MEALS[k], key: k };
+    sl.meal = { ...m, replaced: null, pinned: true }; sl.key = m.key || k; usedMeals.add(sl.key);
+  }
+  // Ohne Kochen: generell (Body Lab) oder für einzelne Mahlzeiten
   for (const sl of slots) {
     const want = pr.cook === 'no' || !!sl.away || (pr.swaps && pr.swaps[dkey + ':' + sl.id] === 'nocook');
     if (!want || !sl.meal.cook) continue;
@@ -3375,7 +3382,7 @@ const S = {
   planDow: dow(new Date()), est: null, sample: null, sampleImages: false, photo: null,
   prefs: { taste: { foods: {}, meals: {} }, challenge: null, challenges: [], spiceMiss: [], nut: {}, pantry: [], shopSnap: {}, beer: {}, planFoods: {}, planExtra: {} }, userName: '', chEdit: null, chDel: null,
 };
-const planPr = () => ({ ...S.profile, taste: S.prefs.taste, pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, shopChk: S.shop || {}, beer: S.prefs.beer || {}, swaps: S.prefs.swaps || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, events: S.prefs.events || [], phaseList: typeof phaseListAll === 'function' ? phaseListAll() : [] });
+const planPr = () => ({ ...S.profile, taste: S.prefs.taste, pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, shopChk: S.shop || {}, beer: S.prefs.beer || {}, swaps: S.prefs.swaps || {}, mealPin: S.prefs.mealPin || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, events: S.prefs.events || [], phaseList: typeof phaseListAll === 'function' ? phaseListAll() : [] });
 
 /* ================= Speicher: claude db (privat pro Person), sonst Browser ================= */
 const Store = {
@@ -3398,7 +3405,7 @@ const Store = {
     S.train = { ...emptyTrain(), ...(this.ls('train') || {}) };
     S.shop = this.ls('shop') || {};
     this.got = new Set(['prefs', 'train', 'profile', 'log']);
-    const pf = this.ls('prefs'); if (pf) S.prefs = { taste: { foods: {}, meals: {}, ...(pf.taste || {}) }, challenge: pf.challenge || null, challenges: migrateCh(pf), swaps: pf.swaps || {}, creaDays: pf.creaDays || [], dishes: pf.dishes || [], recent: pf.recent || [], favs: pf.favs || [], events: pf.events || [], trackDays: pf.trackDays || [], phasePlan: pf.phasePlan || null, spiceMiss: pf.spiceMiss || [], pantry: pf.pantry || [], beer: pf.beer || {}, planFoods: pf.planFoods || {}, planExtra: pf.planExtra || {}, shopSnap: pf.shopSnap || {}, nut: pf.nut || {}, kantine: pf.kantine || [] };
+    const pf = this.ls('prefs'); if (pf) S.prefs = { taste: { foods: {}, meals: {}, ...(pf.taste || {}) }, challenge: pf.challenge || null, challenges: migrateCh(pf), swaps: pf.swaps || {}, creaDays: pf.creaDays || [], dishes: pf.dishes || [], recent: pf.recent || [], favs: pf.favs || [], events: pf.events || [], trackDays: pf.trackDays || [], phasePlan: pf.phasePlan || null, spiceMiss: pf.spiceMiss || [], pantry: pf.pantry || [], beer: pf.beer || {}, planFoods: pf.planFoods || {}, planExtra: pf.planExtra || {}, mealPin: pf.mealPin || {}, shopSnap: pf.shopSnap || {}, nut: pf.nut || {}, kantine: pf.kantine || [] };
     backfillTracked();
     renderAll(true); renderChallenge(true);
   },
@@ -3421,7 +3428,7 @@ const Store = {
     this.subShop();
     this.unsub.prefs = db.doc(this.base).collection('prefs').doc('main').onSnapshot(snap => {
       const d = snap.exists ? snap.data() : {}; this.got.add('prefs');
-      S.prefs = { taste: { foods: {}, meals: {}, ...(d.taste || {}) }, challenge: d.challenge || null, challenges: migrateCh(d), swaps: d.swaps || {}, creaDays: d.creaDays || [], dishes: d.dishes || [], recent: d.recent || [], favs: d.favs || [], events: d.events || [], trackDays: d.trackDays || [], phasePlan: d.phasePlan || null, spiceMiss: d.spiceMiss || [], pantry: d.pantry || [], beer: d.beer || {}, planFoods: d.planFoods || {}, planExtra: d.planExtra || {}, shopSnap: d.shopSnap || {}, nut: d.nut || {}, kantine: d.kantine || [] };
+      S.prefs = { taste: { foods: {}, meals: {}, ...(d.taste || {}) }, challenge: d.challenge || null, challenges: migrateCh(d), swaps: d.swaps || {}, creaDays: d.creaDays || [], dishes: d.dishes || [], recent: d.recent || [], favs: d.favs || [], events: d.events || [], trackDays: d.trackDays || [], phasePlan: d.phasePlan || null, spiceMiss: d.spiceMiss || [], pantry: d.pantry || [], beer: d.beer || {}, planFoods: d.planFoods || {}, planExtra: d.planExtra || {}, mealPin: d.mealPin || {}, shopSnap: d.shopSnap || {}, nut: d.nut || {}, kantine: d.kantine || [] };
       renderAll(false); renderChallenge(true);
     }, () => {});
   },
@@ -3476,7 +3483,7 @@ const Store = {
     const swaps = Object.fromEntries(Object.entries(S.prefs.swaps || {}).filter(([k]) => k.slice(0, 10) >= old));
     const chs = S.prefs.challenges || [];
     const main = chs.slice().filter(c => c.date >= S.today).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
-    const d = { taste: S.prefs.taste, challenges: chs, challenge: main ? { title: main.title, with: main.with, date: main.date, start: main.start } : null, swaps, creaDays: (S.prefs.creaDays || []).slice(-120), dishes: S.prefs.dishes || [], recent: S.prefs.recent || [], favs: S.prefs.favs || [], events: (S.prefs.events || []).filter(e => e.date >= isoDate(addDays(new Date(), -2))), trackDays: (S.prefs.trackDays || []).slice(-400), phasePlan: S.prefs.phasePlan || null, spiceMiss: S.prefs.spiceMiss || [], pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, beer: S.prefs.beer || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, nut: S.prefs.nut || {}, kantine: (S.prefs.kantine || []).filter(k => k.d >= isoDate(addDays(new Date(), -3))), updatedAt: Date.now() };
+    const d = { taste: S.prefs.taste, challenges: chs, challenge: main ? { title: main.title, with: main.with, date: main.date, start: main.start } : null, swaps, creaDays: (S.prefs.creaDays || []).slice(-120), dishes: S.prefs.dishes || [], recent: S.prefs.recent || [], favs: S.prefs.favs || [], events: (S.prefs.events || []).filter(e => e.date >= isoDate(addDays(new Date(), -2))), trackDays: (S.prefs.trackDays || []).slice(-400), phasePlan: S.prefs.phasePlan || null, spiceMiss: S.prefs.spiceMiss || [], pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, beer: S.prefs.beer || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, mealPin: Object.fromEntries(Object.entries(S.prefs.mealPin || {}).filter(([k]) => k >= isoDate(addDays(new Date(), -2)))), nut: S.prefs.nut || {}, kantine: (S.prefs.kantine || []).filter(k => k.d >= isoDate(addDays(new Date(), -3))), updatedAt: Date.now() };
     if (this.mode === 'db') this.write(this.base + '/prefs/main', d); else this.ls('prefs', d);
   },
   saveTrain() { if (this.mode === 'db') this.write(this.base + '/train/main', { ...S.train, updatedAt: Date.now() }); else this.ls('train', S.train); },
@@ -4648,7 +4655,7 @@ const gymHint = p => {
   return parts.length ? `Startet 15 Minuten nach Feierabend${loopOf(p) ? ', diese Woche' : ''}: ${parts.join(' · ')}. An freien Tagen wie an einem normalen Arbeitstag.` : 'Kein Gym-Tag eingeplant.';
 };
 function exportCode() {
-  const d = { v: 1, profile: { ...S.profile, example: false }, prefs: { taste: S.prefs.taste, challenges: S.prefs.challenges || [], creaDays: S.prefs.creaDays || [], dishes: S.prefs.dishes || [], recent: S.prefs.recent || [], favs: S.prefs.favs || [], events: S.prefs.events || [], trackDays: S.prefs.trackDays || [], phasePlan: S.prefs.phasePlan || null, spiceMiss: S.prefs.spiceMiss || [], pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, beer: S.prefs.beer || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, nut: S.prefs.nut || {} }, weights: S.weights || [], train: S.train || emptyTrain(), today: { date: S.today, log: S.log } };
+  const d = { v: 1, profile: { ...S.profile, example: false }, prefs: { taste: S.prefs.taste, challenges: S.prefs.challenges || [], creaDays: S.prefs.creaDays || [], dishes: S.prefs.dishes || [], recent: S.prefs.recent || [], favs: S.prefs.favs || [], events: S.prefs.events || [], trackDays: S.prefs.trackDays || [], phasePlan: S.prefs.phasePlan || null, spiceMiss: S.prefs.spiceMiss || [], pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, beer: S.prefs.beer || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, mealPin: Object.fromEntries(Object.entries(S.prefs.mealPin || {}).filter(([k]) => k >= isoDate(addDays(new Date(), -2)))), nut: S.prefs.nut || {} }, weights: S.weights || [], train: S.train || emptyTrain(), today: { date: S.today, log: S.log } };
   return 'DELREY1:' + btoa(unescape(encodeURIComponent(JSON.stringify(d))));
 }
 function importCode(code) {
@@ -4658,7 +4665,7 @@ function importCode(code) {
   if (!d || !d.profile) throw new Error('leer');
   S.profile = { ...DEFAULT_PROFILE, ...d.profile, example: false };
   const pf = d.prefs || {};
-  S.prefs = { taste: { foods: {}, meals: {}, ...(pf.taste || {}) }, challenge: null, challenges: pf.challenges || [], swaps: {}, creaDays: pf.creaDays || [], dishes: pf.dishes || [], recent: pf.recent || [], favs: pf.favs || [], events: pf.events || [], trackDays: pf.trackDays || [], phasePlan: pf.phasePlan || null, spiceMiss: pf.spiceMiss || [], pantry: pf.pantry || [], beer: pf.beer || {}, planFoods: pf.planFoods || {}, planExtra: pf.planExtra || {}, shopSnap: pf.shopSnap || {}, nut: pf.nut || {}, kantine: pf.kantine || [] };
+  S.prefs = { taste: { foods: {}, meals: {}, ...(pf.taste || {}) }, challenge: null, challenges: pf.challenges || [], swaps: {}, creaDays: pf.creaDays || [], dishes: pf.dishes || [], recent: pf.recent || [], favs: pf.favs || [], events: pf.events || [], trackDays: pf.trackDays || [], phasePlan: pf.phasePlan || null, spiceMiss: pf.spiceMiss || [], pantry: pf.pantry || [], beer: pf.beer || {}, planFoods: pf.planFoods || {}, planExtra: pf.planExtra || {}, mealPin: pf.mealPin || {}, shopSnap: pf.shopSnap || {}, nut: pf.nut || {}, kantine: pf.kantine || [] };
   S.weights = (d.weights || []).filter(w => w && w.date && +w.kg > 0).sort((a, b) => a.date < b.date ? -1 : 1);
   if (d.today && d.today.date === S.today && d.today.log) S.log = { ...emptyLog(), ...d.today.log };
   if (d.train) { S.train = { ...emptyTrain(), ...d.train }; Store.saveTrain(); }
@@ -6167,6 +6174,36 @@ async function inboxCheck(force) {
     done = done.concat(evIt.map(it => it.id));
     try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
     if (add.length) { S.prefs = { ...S.prefs, events: (S.prefs.events || []).concat(add) }; eventsChanged(add.length === 1 ? `Termin von Claude eingetragen: ${evTitle(add[0])}` : `${add.length} Termine von Claude eingetragen, Plan angepasst`); }
+  }
+  // Essen von zwei Tagen tauschen ("dayswap": { a: "2026-12-01", b: "2026-12-02" }): Mittag- und Abendessen (ohne Kantine) und selbst eingeplante Gerichte
+  const dsIt = items.filter(it => it && it.id && it.dayswap && /^\d{4}-\d\d-\d\d$/.test(it.dayswap.a || '') && /^\d{4}-\d\d-\d\d$/.test(it.dayswap.b || '') && !done.includes(it.id) && dOf(it) <= S.today && it.dayswap.a >= S.today && it.dayswap.b >= S.today);
+  if (dsIt.length) {
+    for (const it of dsIt) {
+      const { a, b } = it.dayswap;
+      const pin = JSON.parse(JSON.stringify(S.prefs.mealPin || {})), sw = { ...(S.prefs.swaps || {}) };
+      delete pin[a]; delete pin[b];
+      const pr0 = { ...planPr(), mealPin: pin };
+      const dA = new Date(a + 'T12:00'), dB = new Date(b + 'T12:00');
+      const main = sl => (sl.id === 'lunch' || sl.id === 'dinner') && !sl.atWork && !sl.buy && !(sl.meal && sl.meal.planned);
+      const keysOf = d => { const o = {}; for (const sl of planDay(d, pr0).slots) if (main(sl)) o[sl.id] = sl.meal.orig || sl.key; return o; };
+      const kA = keysOf(dA), kB = keysOf(dB);
+      for (const id of new Set([...Object.keys(kA), ...Object.keys(kB)])) {
+        if (kB[id] && kA[id]) { (pin[a] = pin[a] || {})[id] = kB[id]; (pin[b] = pin[b] || {})[id] = kA[id]; }
+      }
+      // selbst eingeplante Gerichte und "ohne Kochen" wandern mit
+      for (const id of ['bf', 'snack', 'lunch', 'snack2', 'pre', 'dinner', 'late']) {
+        const x = sw[a + ':' + id], y = sw[b + ':' + id];
+        delete sw[a + ':' + id]; delete sw[b + ':' + id];
+        if (y !== undefined) sw[a + ':' + id] = y;
+        if (x !== undefined) sw[b + ':' + id] = x;
+      }
+      S.prefs = { ...S.prefs, mealPin: pin, swaps: sw };
+    }
+    Store.savePrefs(); computeToday();
+    done = done.concat(dsIt.map(it => it.id));
+    try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
+    toast('Essen von zwei Tagen getauscht (von Claude)');
+    try { renderAll(false); } catch (e) {}
   }
   // Mengen in einem eingeplanten Gericht ändern ("plan": { slot: "dinner", set: { "Pommes frites": 520 } }), nur heute und nur, solange es noch nicht gegessen ist
   const plIt = items.filter(it => it && it.id && it.plan && it.plan.slot && it.plan.set && !done.includes(it.id) && dOf(it) === S.today);
