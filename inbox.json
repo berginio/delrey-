@@ -221,6 +221,12 @@
    "id": "2026-12-03-kantine",
    "d": "2026-12-03",
    "code": "DR+ Kantine: Backerbsensuppe, Grillspieß mit Würstel und Speck, Bratkartoffeln, Ketchup | 960 kcal | E 48 | KH 73 | F 51 | 09:30"
+  },
+  {
+   "id": "2026-12-03-kantine-1030",
+   "d": "2026-12-03!fix",
+   "fix": "2026-12-03-kantine",
+   "code": "DR+ Kantine: Backerbsensuppe, Grillspieß mit Würstel und Speck, Bratkartoffeln, Ketchup | 960 kcal | E 48 | KH 73 | F 51 | 10:30"
   }
  ]
 }
