@@ -3040,24 +3040,24 @@ function slotsFor(d, type, pr, hist) {
     const orig = sl.key;
     sl.meal = { ...m, lazy: true, orig, replaced: null, awayLock: !!sl.away }; sl.key = m.key; usedMeals.add(m.key);
   }
-  // Von dir eingeplante Gerichte (z. B. abends Ofenkäse): feste Mengen, die anderen Mahlzeiten passen sich daran an
+  // Von dir eingeplante Gerichte (z. B. abends Spaghetti): die Mengen rechnet der Plan wie bei jedem anderen Gericht passend zu deinen Zielen
   for (const sl of slots) {
     const pl = pr.swaps && pr.swaps[dkey + ':' + sl.id]; if (!pl || !pl.plan || sl.buy) continue;
-    const items = (pl.plan.items || []).filter(x => planFood(x.k, pr.planFoods)).map(x => [x.k, x.g, 0]);
+    const items = planLevItems((pl.plan.items || []).filter(x => planFood(x.k, pr.planFoods)));
     if (!items.length) continue;
     const k = 'pl_' + dkey.replace(/-/g, '') + '_' + sl.id;
     MEALS[k] = { n: pl.plan.n, icon: 'calendar-dots', items, portion: true, planned: true,
-      how: 'Von dir eingeplant. Hak es ab, sobald du es gegessen hast. Die anderen Mahlzeiten sind schon darauf abgestimmt.' };
+      how: 'Von dir eingeplant. Die Mengen passt der Plan an deine Ziele für heute an. Hak es ab, sobald du es gegessen hast.' };
     sl.meal = { ...MEALS[k], key: k, replaced: MEALS[sl.key] ? sl.key : null, from: (sl.meal.items || []).map(([f, g]) => [f, g]) };
     sl.key = k;
   }
   // Zusätzlich eingeplant (eigene Uhrzeit, z. B. 19:00 Ofenkäse neben dem normalen Essen): die anderen Mahlzeiten werden dafür kleiner
   for (const x of ((pr.planExtra || {})[dkey] || [])) {
-    const items = (x.items || []).filter(i => planFood(i.k, pr.planFoods)).map(i => [i.k, i.g, 0]);
+    const items = planLevItems((x.items || []).filter(i => planFood(i.k, pr.planFoods)));
     if (!items.length || !x.id) continue;
     const k = 'pl_' + dkey.replace(/-/g, '') + '_' + x.id;
     MEALS[k] = { n: x.n, icon: 'calendar-dots', items, portion: true, planned: true,
-      how: 'Von dir zusätzlich eingeplant. Hak es ab, sobald du es gegessen hast. Die anderen Mahlzeiten sind schon darauf abgestimmt.' };
+      how: 'Von dir zusätzlich eingeplant. Die Mengen passt der Plan an deine Ziele für heute an. Hak es ab, sobald du es gegessen hast.' };
     slots.push({ id: x.id, label: 'Zusätzlich', t: toMin(x.t || '19:00'), atWork: false, meal: { ...MEALS[k], key: k, replaced: null, from: [] }, key: k, spec: { pref: k, pool: null }, planExtra: true });
   }
   slots.sort((a, b) => a.t - b.t);
@@ -3065,6 +3065,18 @@ function slotsFor(d, type, pr, hist) {
   return slots;
 }
 /* Zutaten aus eingeplanten Gerichten als eigene, feste Lebensmittel (kommen nicht auf die Einkaufsliste) */
+/* Zutaten eines eingeplanten Gerichts zu Hebeln machen: Kohlenhydrat-Zutaten (Spaghetti, Reis …) über KH, Fleisch & Co. über Eiweiß; Öl und Käse bleiben fix.
+   Die größte KH- und die größte Eiweiß-Zutat sind das Herzstück und werden nie winzig. Kleinkram (Gewürze, wenig Soße) bleibt, wie eingetragen. */
+function planLevItems(list) {
+  const rows = list.map(x => {
+    const F = FOODS[x.k], m = macrosOf(x.k, x.g), kc = 4 * m.p + 4 * m.c + 9 * m.f;
+    const topping = /käse|parmesan|mozzarella|feta|öl\b|oel\b|butter|sahne|obers|creme|mayo|pesto|nuss|nüsse/i.test((F && F.n) || '');
+    const lev = kc < 30 || topping ? 0 : (4 * m.c >= 4 * m.p && 4 * m.c >= 9 * m.f * 0.8) ? 'C' : (4 * m.p >= 9 * m.f * 0.7 ? 'P' : 0);   // Öl, Käse & Co. bleiben, wie eingetragen
+    return { k: x.k, g: x.g, lev, kc, m };
+  });
+  for (const L of ['C', 'P']) { const top = rows.filter(r => r.lev === L).sort((a, b) => b.kc - a.kc)[0]; if (top) top.role = 'main'; }
+  return rows.map(r => r.role ? [r.k, r.g, r.lev, r.role] : [r.k, r.g, r.lev]);
+}
 function planFood(k, defs) {
   if (FOODS[k]) return true;
   const d = defs && defs[k]; if (!d) return false;
