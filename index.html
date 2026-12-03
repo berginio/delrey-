@@ -2356,6 +2356,8 @@ const MEALS = {
                how:'Pulver zu Hause in den Shaker. Auf Arbeit mit 400 bis 500 ml kaltem Wasser auffüllen und schütteln.'},
   wheyshake:  {n:'Protein-Shake', icon:'drop', items:[['whey',30,'P','core']],
                how:'Pulver zu Hause in den Shaker. Auf Arbeit mit Wasser oder Milch auffüllen und schütteln.'},
+  gapsnack:   {n:'{0n} mit {1d} und {2d}', icon:'bread', items:[['bread',100,'C','main'],['pb',20,'F'],['honey',20,'C']],
+               how:'Extra-Snack, weil dir sonst heute noch Kalorien fehlen. Die Menge ist schon passend gerechnet.'},
   breadhoney: {n:'{0n} mit {1d}, dazu {2n}', icon:'bread', items:[['bread',100,'C','main'],['honey',20,'C','main'],['banana',120,0]],
                how:'Einfache Extra-Kohlenhydrate für Tage mit viel Bedarf. {2n} dazu.'},
   breadapple: {n:'{0n} mit {1d}, dazu {2n}', icon:'bread', items:[['bread',100,'C','main'],['honey',20,'C','main'],['apple',160,0]],
@@ -2395,6 +2397,12 @@ const EVENING = 17 * 60;
 const isEvening = sl => !!sl && (sl.t || 0) >= EVENING;
 function slotMax(sl, food) {
   const F = FOODS[food]; let m = MAXG[food] || Infinity;
+  // Eingeplante Zutaten: realistische Portion (Beilage höchstens ca. 550 kcal, Fleisch & Co. höchstens 250 g)
+  if (F && F.pf && F.kcal > 0) {
+    const kc = F.p * 4 + F.c * 4 + F.f * 9 || F.kcal;
+    if (F.c * 4 >= kc * 0.5) m = Math.min(m, Math.round(550 / F.kcal * 100 / 5) * 5);
+    else if (F.p * 4 >= kc * 0.4) m = Math.min(m, 250, Math.round(450 / F.kcal * 100 / 5) * 5);
+  }
   if (F && isEvening(sl) && F.grp === 'bread' && F.piece && ['loaf', 'toast'].includes(F.sub)) m = Math.min(m, 3 * F.piece);
   return m;
 }
@@ -3066,12 +3074,12 @@ function slotsFor(d, type, pr, hist) {
 }
 /* Zutaten aus eingeplanten Gerichten als eigene, feste Lebensmittel (kommen nicht auf die Einkaufsliste) */
 /* Zutaten eines eingeplanten Gerichts zu Hebeln machen: Kohlenhydrat-Zutaten (Spaghetti, Reis …) über KH, Fleisch & Co. über Eiweiß; Öl und Käse bleiben fix.
-   Die größte KH- und die größte Eiweiß-Zutat sind das Herzstück und werden nie winzig. Kleinkram (Gewürze, wenig Soße) bleibt, wie eingetragen. */
+   Die größte KH- und die größte Eiweiß-Zutat sind das Herzstück und werden nie winzig. Soßen, Gewürze und Kleinkram bleiben, wie eingetragen. */
 function planLevItems(list) {
   const rows = list.map(x => {
     const F = FOODS[x.k], m = macrosOf(x.k, x.g), kc = 4 * m.p + 4 * m.c + 9 * m.f;
     const topping = /käse|parmesan|mozzarella|feta|öl\b|oel\b|butter|sahne|obers|creme|mayo|pesto|nuss|nüsse/i.test((F && F.n) || '');
-    const lev = kc < 30 || topping ? 0 : (4 * m.c >= 4 * m.p && 4 * m.c >= 9 * m.f * 0.8) ? 'C' : (4 * m.p >= 9 * m.f * 0.7 ? 'P' : 0);   // Öl, Käse & Co. bleiben, wie eingetragen
+    const lev = kc < 30 || topping ? 0 : (4 * m.c >= 4 * m.p && 4 * m.c >= 9 * m.f * 0.8) ? (F.c >= 15 ? 'C' : 0) : (4 * m.p >= 9 * m.f * 0.7 ? 'P' : 0);   // Öl, Käse & Co. bleiben, wie eingetragen
     return { k: x.k, g: x.g, lev, kc, m };
   });
   for (const L of ['C', 'P']) { const top = rows.filter(r => r.lev === L).sort((a, b) => b.kc - a.kc)[0]; if (top) top.role = 'main'; }
@@ -3220,7 +3228,7 @@ function planRemaining(plan, log) {
 }
 
 const CARB_PRIO = { pasta: 1, rice: 1, potato: 1, gnocchi: 1, wgnocchi: 1, spaetzle: 1, couscous: 1, oats: 2, wrap: 3 };
-const carbPrio = f => { const F = FOODS[f]; if (!F) return 0; if (CARB_PRIO[f]) return CARB_PRIO[f]; if (F.pf) return F.c * 4 >= (F.p * 4 + F.c * 4 + F.f * 9) * 0.5 ? 2 : 0; /* eingeplante Zutat mit vor allem KH (Spaghetti, Pommes …) */ if (F.grp === 'side') return 2; if (F.grp === 'bread' || F.grp === 'oats' || F.grp === 'wrap') return 3; return 0; };
+const carbPrio = f => { const F = FOODS[f]; if (!F) return 0; if (CARB_PRIO[f]) return CARB_PRIO[f]; if (F.pf) return F.c >= 15 && F.c * 4 >= (F.p * 4 + F.c * 4 + F.f * 9) * 0.5 ? 2 : 0; /* eingeplante Zutat mit vor allem KH (Spaghetti, Pommes …) */ if (F.grp === 'side') return 2; if (F.grp === 'bread' || F.grp === 'oats' || F.grp === 'wrap') return 3; return 0; };
 function carbTopUp(adjusted, eaten, plan) {
   const T = plan.target, act = adjusted.filter(a => !a.skip);
   const tot = act.reduce((t, a) => add(t, a.tot), Z());
@@ -3577,6 +3585,27 @@ function computeToday() {
   todayPlan = planDay(d, planPr(), S.log.dayType, gOn ? { burned: S.log.burned, burnedAt: S.log.burnedAt } : {});
   try { keepPastSlots(todayPlan); } catch (e) {}
   todayRem = planRemaining(todayPlan, S.log);
+  try { if (gapSnack(todayPlan, todayRem)) todayRem = planRemaining(todayPlan, S.log); } catch (e) {}
+}
+/* Fehlen trotz realistischer Portionen noch deutlich Kalorien, kommt ein Extra-Snack in den Plan (statt riesiger Portionen).
+   Bleibt im Plan, sobald du ihn abgehakt oder ausgelassen hast. */
+function gapSnack(plan, rem) {
+  if (!plan || plan.date !== S.today || plan.slots.some(x => x.id === 'gapx')) return false;
+  const meals = (S.log && S.log.meals) || {}, had = !!meals.gapx;
+  if (!had && !(rem && rem.gap && rem.gap.kcal > 200)) return false;
+  const now = nowMin(), fut = plan.slots.filter(x => x.t > now).sort((a, b) => a.t - b.t);
+  let t = null;
+  // in die größte Lücke zwischen jetzt und den nächsten Mahlzeiten, sonst eine Stunde nach der letzten
+  let prev = now + 30, best = 0;
+  for (const x of fut) { const g = x.t - prev; if (g >= 120 && g > best) { best = g; t = Math.round((prev + x.t) / 2 / 15) * 15; } prev = x.t; }
+  if (t == null) t = Math.round(Math.max(now + 45, (plan.slots.length ? Math.max(...plan.slots.map(x => x.t)) : now) + 60) / 15) * 15;
+  if (had && meals.gapx.at) t = toMin(meals.gapx.at);
+  if (t > 22 * 60 + 30 && !had) return false;
+  t = Math.min(t, 23 * 60);
+  const m = resolveMeal('gapsnack', S.prefs && S.prefs.taste, new Set()); if (!m) return false;
+  const items = scaleMeal(m, { P: 1, C: 1, F: 1 }), sl = { id: 'gapx', label: 'Extra-Snack', t, time: toHHMM(t), atWork: false, meal: m, key: m.key || 'gapsnack', spec: { pref: 'gapsnack', pool: 'carbs' }, items, tot: sumItems(items) };
+  plan.slots.push(sl); plan.slots.sort((a, b) => a.t - b.t);
+  return true;
 }
 /* Rechnet die App den Tag neu (z. B. Training ausgefallen), dürfen Mahlzeiten nicht einfach verschwinden,
    deren Zeit schon da war oder die schon abgehakt sind. Sie bleiben im Plan, so wie sie waren. */
