@@ -227,6 +227,17 @@
    "d": "2026-12-03!fix",
    "fix": "2026-12-03-kantine",
    "code": "DR+ Kantine: Backerbsensuppe, Grillspieß mit Würstel und Speck, Bratkartoffeln, Ketchup | 960 kcal | E 48 | KH 73 | F 51 | 10:30"
+  },
+  {
+   "id": "2026-12-04-kebap",
+   "d": "2026-12-04",
+   "code": "DR+ Kebap nur mit Fleisch und Schafskäse (ohne Sauce, ohne Gemüse) | 825 kcal | E 47 | KH 76 | F 36 | 19:00"
+  },
+  {
+   "id": "2026-12-04-nachos-kino",
+   "d": "2026-12-04",
+   "extra": true,
+   "code": "DR+ Nachos mittel mit Käsesauce und Salsa (Kino) | 725 kcal | E 11 | KH 81 | F 38 | 21:30"
   }
  ]
 }
