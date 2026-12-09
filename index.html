@@ -1609,6 +1609,20 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 .wz-pc > span,.wz-quick > span{font-size:12px;font-weight:600;color:var(--muted)}
 .wz-pc small{font-size:12px;color:var(--muted)}
 .wz-pc .chipwrap .pchip{min-width:40px;justify-content:center}
+.hn-quick{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin-top:-2px}
+.hn-quick:empty{display:none}
+.hq{all:unset;box-sizing:border-box;display:grid;justify-items:start;gap:1px;padding:11px 12px 10px;border-radius:18px;background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .2s;min-width:0}
+.hq:active{transform:scale(.96)}
+.hq b{font-size:14.5px;font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}
+.hq small{font-size:12px;color:var(--muted)}
+.hq-n{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-family:var(--font-display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.hq-n .ico{width:15px;height:15px;color:#ff9f0a}
+.hq-c{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.hq-c .ico{width:15px;height:15px}
+.hq.on .hq-c{background:var(--accent);border-color:var(--accent);color:#fff}
+.hq.late:not(.on) .hq-c{border-color:var(--warn);color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.hq.streak .hq-c{border-color:transparent;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.hq.streak.on .hq-c{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
 .hn-logrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:-4px;align-items:center}
 .alt-list{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:8px}
 .alt-it{width:100%;text-align:left;display:grid;gap:3px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card2, transparent);color:inherit;font:inherit;cursor:pointer}
@@ -1950,6 +1964,7 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
       </section>
       <div class="hn" id="hnNow" style="--i:1"></div>
       <div class="hn-logrow" style="--i:1"><button class="btn soft hn-log" data-act="track-open"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Essen eintragen</button></div>
+      <div class="hn-quick" id="hnQuick" style="--i:1"></div>
       <div id="shopAsk" style="--i:2"></div>
       <section class="card hn hn-list" id="hnList" style="--i:2" aria-label="Heute erledigen"></section>
       <div id="phaseCard" style="--i:0"></div>
@@ -3936,19 +3951,26 @@ function renderHomeNeu(next) {
   // Heute erledigen: Creatin, Wasser, Wiegen, Garmin
   const rows = [], hide = homeHidden(pr), supps = pr.supps || [], taken = S.log.supps || {};
   if (S.hnEdit) { setAnimated($('#hnList'), hnEditHtml()); return; }
-  if (pr.creatine === 'on') {
+  // Kacheln unter "Essen eintragen": Creatin, Supplements, Nährwerte-Serie
+  const quick = [];
+  const qTile = (act, id, on, late, name, sub, n, lbl) => `<button class="hq ${on ? 'on' : ''} ${late ? 'late' : ''}" data-act="${act}"${id ? ` data-id="${esc(id)}"` : ''} aria-pressed="${on}" aria-label="${esc(lbl)}"><span class="hq-c">${icon('check')}</span><b>${esc(name)}</b><small>${sub}</small><span class="hq-n">${fmt(n)} ${n === 1 ? 'Tag' : 'Tage'}${n > 1 ? icon('fire') : ''}</span></button>`;
+  if (pr.creatine === 'on') { const done = !!S.log.creatine, st = creaInfo(); quick.push(qTile(done ? 'crea-today-reset' : 'crea', null, done, !done && now >= 18 * 60, 'Creatin', done ? 'genommen' : `${fmt(+pr.creaDose || 5)} g offen`, st.n, 'Creatin heute genommen')); }
+  for (const x of supps) { const at = taken[x.id], si = suppInfo(x); quick.push(qTile('supp', x.id, !!at, !at && now >= 18 * 60, x.n, at ? 'genommen' : 'offen', si.n, `${x.n} heute genommen`)); }
+  { const t = trackStreak(); quick.push(`<button class="hq streak ${t.doneToday ? 'on' : ''}" data-act="tab" data-tab="fort" aria-label="Nährwerte-Serie, ${t.n} Tage"><span class="hq-c">${icon('target')}</span><b>Serie</b><small>${t.doneToday ? 'heute dabei' : 'heute offen'}</small><span class="hq-n">${fmt(t.n)} ${t.n === 1 ? 'Tag' : 'Tage'}${t.n >= 3 ? icon('fire') : ''}</span></button>`); }
+  { const q = $('#hnQuick'); if (q) { q.innerHTML = quick.join(''); q.style.setProperty('--n', quick.length); } }
+  if (false) {
     const done = !!S.log.creatine, late = !done && now >= 18 * 60, st = creaInfo(), exp = S.homeOpen === 'crea';
     const pop = done && S.hnCrea === false; S.hnCrea = done;
     rows.push(`<div class="hn-row hn-crea ${late ? 'late' : ''}">
       <button class="hn-chk ${done ? 'on' : ''} ${pop ? 'pop' : ''}" data-act="${done ? 'crea-today-reset' : 'crea'}" aria-pressed="${done}" aria-label="Creatin heute genommen">${icon('check')}</button>
       <button class="hn-tx" data-act="home-open" data-k="crea" aria-expanded="${exp}" aria-controls="creaCard"><span class="hn-t"><b>Creatin</b><small>${done ? `Heute genommen${typeof S.log.creatine === 'string' ? ` um ${esc(S.log.creatine)}` : ''}` : late ? 'Heute noch nicht genommen' : `${fmt(+pr.creaDose || 5)} g, irgendwann heute`}</small></span><span class="hn-streak">${fmt(st.n)} ${st.n === 1 ? 'Tag' : 'Tage'}${st.n > 1 ? icon('fire') : ''}</span></button></div>`);
   }
-  for (const x of supps) {
+  for (const x of []) {
     const at = taken[x.id];
     const si = suppInfo(x);
     rows.push(`<div class="hn-row hn-supp"><button class="hn-chk ${at ? 'on' : ''}" data-act="supp" data-id="${esc(x.id)}" aria-pressed="${!!at}" aria-label="${esc(x.n)} heute genommen">${icon('check')}</button><span class="hn-tx" style="cursor:default"><span class="hn-t"><b>${esc(x.n)}</b><small>${at ? `Heute genommen um ${esc(at)}` : 'Heute noch offen'}</small></span><span class="hn-streak">${fmt(si.n)} ${si.n === 1 ? 'Tag' : 'Tage'}${si.n > 1 ? icon('fire') : ''}</span></span></div>`);
   }
-  if (!hide.has('streak')) {
+  if (false) {
     const t = trackStreak();
     rows.push(`<button class="hn-row streak" data-act="tab" data-tab="fort"><span class="hn-ic">${icon('target')}</span><span class="hn-t"><b>Nährwerte-Serie</b><small>${t.doneToday ? 'Heute schon eingetragen' : 'Heute noch nichts eingetragen'}</small></span><span class="hn-streak">${fmt(t.n)} ${t.n === 1 ? 'Tag' : 'Tage'}${t.n >= 3 ? icon('fire') : ''}</span></button>`);
   }
@@ -3957,8 +3979,8 @@ function renderHomeNeu(next) {
     <span class="hn-w"><button data-act="water" data-v="-250" aria-label="250 ml Wasser abziehen" ${w ? '' : 'disabled'}>${icon('minus')}</button><button class="plus" data-act="water" data-v="250" aria-label="250 ml Wasser dazu">${icon('plus')}250</button><button class="plus" data-act="water" data-v="500" aria-label="500 ml Wasser dazu">${icon('plus')}500</button></span></div>`);
   const ws = weighStatus();
   if (!pr.example && ws.due && !hide.has('weigh')) rows.push(`<button class="hn-row weigh" data-act="fort-seg" data-s="weight"><span class="hn-ic">${icon('scales')}</span><span class="hn-t"><b>${ws.often ? 'Wiegen' : 'Wiegen der Woche'}</b><small>${ws.often ? `${ws.wk ? `Diese Woche ${ws.wk}× · ` : ''}Am besten morgens vor dem Frühstück` : 'Körpergewicht eintragen'}</small></span>${icon('caret-down', 'rot hn-car')}</button>`);
-  if (Backup.stale()) rows.push(`<button class="hn-row bk" data-act="bk-file"><span class="hn-ic">${icon('cloud-check')}</span><span class="hn-t"><b>Daten sichern</b><small>${Backup.last() ? `Letzte Sicherung ${bkWhen(Backup.last())}` : 'Noch keine Sicherung auf diesem Handy'}</small></span>${icon('download-simple', 'hn-car')}</button>`);
-  if (pr.garmin === 'on' && !hide.has('garmin')) {
+  if (false) rows.push(`<button class="hn-row bk" data-act="bk-file"><span class="hn-ic">${icon('cloud-check')}</span><span class="hn-t"><b>Daten sichern</b><small>${Backup.last() ? `Letzte Sicherung ${bkWhen(Backup.last())}` : 'Noch keine Sicherung auf diesem Handy'}</small></span>${icon('download-simple', 'hn-car')}</button>`);
+  if (false) {
     const burned = S.log.burned, gx = S.homeOpen === 'garmin';
     rows.push(`<button class="hn-row garmin" data-act="home-open" data-k="garmin" aria-expanded="${gx}" aria-controls="garminCard"><span class="hn-ic">${icon('watch')}</span><span class="hn-t"><b>Verbrauch laut Garmin</b><small>${burned ? `${fmt(burned)} kcal eingetragen` : now < 18 * 60 ? 'Ab 18:00 Uhr eintragen' : 'Jetzt eintragen'}</small></span>${icon('caret-down', (gx ? '' : 'rot ') + 'hn-car')}</button>`);
   }
@@ -4086,6 +4108,8 @@ const WATCH_PAL = {
   apple: ['#0A84FF', '#64D2FF', '#C7C7CC', '#1C1C1E']
 };
 const WATCH_FILE = 'delrey.txt';
+// Der Gist, den das Ziffernblatt auf der Uhr liest (fest in DelReyFace eingebaut). Beim neu Verbinden wird er weiterverwendet.
+const WATCH_GIST = '1483b5688239ac6c226c80a081a64a68';
 const Watch = {
   get() { try { return JSON.parse(localStorage.getItem('np:watch') || 'null'); } catch (e) { return null; } },
   set(v) { try { if (v) localStorage.setItem('np:watch', JSON.stringify(v)); else localStorage.removeItem('np:watch'); } catch (e) {} },
@@ -4122,6 +4146,11 @@ const Watch = {
   },
   async connect(token) {
     const line = this.line();
+    try {
+      const g0 = await this.api('PATCH', '/gists/' + WATCH_GIST, { files: { [WATCH_FILE]: { content: line } } }, token);
+      this.set({ token, id: WATCH_GIST, url: `https://gist.githubusercontent.com/${(g0.owner && g0.owner.login) || 'berginio'}/${WATCH_GIST}/raw/${WATCH_FILE}`, sent: line, at: Date.now(), err: '' });
+      return;
+    } catch (e) { if (e.status !== 404) throw e; }
     const g = await this.api('POST', '/gists', { description: 'DEL REY Ziffernblatt (wird von der App geschrieben)', public: false, files: { [WATCH_FILE]: { content: line } } }, token);
     const url = `https://gist.githubusercontent.com/${g.owner && g.owner.login}/${g.id}/raw/${WATCH_FILE}`;
     this.set({ token, id: g.id, url, sent: line, at: Date.now(), err: '' });
@@ -4151,13 +4180,13 @@ const Watch = {
 // Die App holt ihn beim Öffnen ab und trägt ihn wie einen Garmin-Wert ein. Ein selbst eingetippter Wert bleibt stehen.
 let burnLast = 0;
 async function watchBurnCheck() {
-  const w = Watch.get();
-  if (!w || !w.id || !Watch.can() || S.profile.garmin !== 'on' || nowMin() < 18 * 60) return;
+  const w = Watch.get(), wid = (w && w.id) || WATCH_GIST;
+  if (!Watch.can() || S.profile.garmin !== 'on' || nowMin() < 18 * 60) return;
   if (S.log.burnedSrc === 'off' || (S.log.burned && S.log.burnedSrc !== 'uhr')) return;
   if (Date.now() - burnLast < 60000) return;
   burnLast = Date.now();
   let txt = '';
-  try { const r = await fetch(`https://ntfy.sh/delrey-${encodeURIComponent(w.id)}/json?poll=1&since=12h`, { cache: 'no-store' }); if (!r.ok) return; txt = await r.text(); } catch (e) { return; }
+  try { const r = await fetch(`https://ntfy.sh/delrey-${encodeURIComponent(wid)}/json?poll=1&since=12h`, { cache: 'no-store' }); if (!r.ok) return; txt = await r.text(); } catch (e) { return; }
   let best = null;
   for (const ln of txt.split('\n')) {
     let m; try { m = JSON.parse(ln); } catch (e) { continue; }
@@ -4817,7 +4846,7 @@ function renderForm() {
     </div>
     <div class="field"><label>Frühstück</label>${seg('breakfast', [['daily', 'Jeden Tag'], ['weekend', 'Wochenende'], ['never', 'Nie']], 'Frühstück')}<p class="fhint">${bf === 'daily' ? 'An Arbeitstagen spätestens 15 Minuten vor Arbeitsbeginn.' : bf === 'weekend' ? 'Unter der Woche fällt es weg, die erste Mahlzeit ist ein Shake mit Banane auf Arbeit.' : 'Die erste Mahlzeit gibt es am Vormittag, die Nährwerte verteilen sich auf den Rest des Tages.'}</p></div>
     ${bf !== 'never' ? `<div class="field"><label>Frühstück jeden Tag gleich?</label><div class="chipwrap" role="group" aria-label="Frühstück jeden Tag gleich">${[['', 'Abwechselnd'], ...POOLS.bf.map(k => [k, BF_SHORT[k] || k])].map(([v, n]) => `<button class="pchip" data-act="set" data-k="bfFix" data-v="${v}" aria-pressed="${(p.bfFix || '') === v}">${n}</button>`).join('')}</div><p class="fhint">${p.bfFix ? 'Jeden Tag dasselbe Frühstück: Einkauf und Handgriffe sind nach ein paar Tagen Routine.' : 'Wechselt mit dem Tag: Porridge an Trainingstagen, Rührei an Ruhetagen, sonntags Pancakes.'}</p></div>` : ''}
-    <div class="field"><label>Garmin-Uhr</label>${seg('garmin', [['on', 'Nutzen'], ['off', 'Nicht nutzen']], 'Garmin-Uhr')}<p class="fhint">Mit Garmin trägst du abends auf Home deinen Verbrauch ein und der Rest des Tages wird genauer berechnet.</p></div>
+    <div class="field"><label>Garmin-Uhr</label>${seg('garmin', [['on', 'Nutzen'], ['off', 'Nicht nutzen']], 'Garmin-Uhr')}<p class="fhint">Die Uhr schickt ab 18 Uhr deinen Verbrauch automatisch an die App, der Rest des Tages wird damit genauer berechnet.</p></div>
     <div class="field"><label>Creatin</label>${seg('creatine', [['on', 'Erinnern'], ['off', 'Nehme ich nicht']], 'Creatin')}${p.creatine === 'on' ? `<div class="two" style="margin-top:8px"><div class="field"><label for="f-cd">Menge pro Tag</label><select id="f-cd" data-k="creaDose">${[3, 5].map(g => `<option value="${g}" ${+(p.creaDose || 5) === g ? 'selected' : ''}>${g} g</option>`).join('')}</select></div><div class="field"><label for="f-csd">Tage am Stück</label><input id="f-csd" type="number" inputmode="numeric" min="1" max="3650" data-k="creaSinceDays" value="${creaInfo().n || ''}" placeholder="z. B. 45"></div></div>` : ''}<p class="fhint">Auf Home zum Abhaken. Ab 18 Uhr wird die Zeile hervorgehoben, wenn du es noch nicht genommen hast.</p></div>
     <div class="field"><label>Wiegen</label>${seg('weighFreq', [['often', '3–4× pro Woche'], ['week', '1× pro Woche']], 'Wiegen')}<p class="fhint">${(p.weighFreq || 'often') === 'often' ? 'Die App nimmt den Schnitt. Ein einzelner Tag schwankt durch Wasser, Salz und Essen um bis zu 1 kg, der Schnitt zeigt den echten Trend.' : 'Einmal pro Woche, am besten immer am gleichen Wochentag morgens.'}</p></div>
     <div class="field"><label>Kochen</label>${seg('cook', [['yes', 'Ich koche'], ['no', 'Nur ohne Kochen']], 'Kochen')}<p class="fhint">Ohne Kochen gibt es Jausenteller, kalte Wraps, Overnight Oats und Müsli, mit denselben Nährwerten.</p></div>
