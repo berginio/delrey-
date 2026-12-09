@@ -6303,6 +6303,34 @@ async function inboxCheck(force) {
     try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
     toast(spIt.length === 1 ? `${spIt[0].supp.n}: Serie von Claude eingetragen` : 'Supplement-Serien von Claude eingetragen'); try { renderToday(); } catch (e) {}
   }
+  // Geplante Mahlzeiten von heute abhaken ("tick": { names: ["geschnetzeltes", "isoclear"], undo: ["inbox-id", …] }); undo nimmt Einträge von Claude zurück, die stattdessen dazugerechnet wurden
+  const tkIt = items.filter(it => it && it.id && it.tick && !done.includes(it.id) && dOf(it) === S.today);
+  if (tkIt.length && todayPlan) {
+    const nm = v => normQ(v || '').replace(/[^a-z0-9]/g, '');
+    const undoIds = tkIt.flatMap(it => it.tick.undo || []);
+    const undoNames = undoIds.map(uid => items.find(x => x.id === uid)).filter(Boolean).map(o => (parseChatCodes(o.code || '').add[0] || {}).n).filter(Boolean);
+    if (undoNames.length) {
+      const back = [];
+      mutateLog(l => { for (const n of undoNames) {
+        l.extras = (l.extras || []).filter(x => !(x.src === 'claude' && x.name === n));
+        for (const [k, m] of Object.entries(l.meals || {})) if (m && m.edited && m.dish === n) { delete l.meals[k]; back.push(k); }
+      } }, null);
+      if (back.length) { const all = JSON.parse(JSON.stringify(S.profile.mealMove || {})), d = all[S.today] || {}; for (const k of back) delete d[k]; if (Object.keys(d).length) all[S.today] = d; else delete all[S.today]; S.profile = { ...S.profile, mealMove: all }; Store.saveProfileSoon(); }
+      try { computeToday(); } catch (e) {}
+    }
+    const meals = S.log.meals || {}, ids = [];
+    for (const it of tkIt) for (const name of (it.tick.names || [])) {
+      const q = nm(name);
+      const sl = todayPlan.slots.find(s => !ids.includes(s.id) && !(meals[s.id] && meals[s.id].state === 'eaten') && s.meal &&
+        (nm(s.key).includes(q) || nm(s.meal.n).includes(q) || (s.items || []).some(i => nm((FOODS[i.food] || {}).n).includes(q))));
+      if (sl) ids.push(sl.id);
+    }
+    const snaps = ids.map(id => [id, snapshotSlot(id), todayPlan.slots.find(s => s.id === id).time]);
+    if (snaps.length) mutateLog(l => { l.meals = l.meals || {}; for (const [id, snap, at] of snaps) l.meals[id] = { state: 'eaten', at, ...snap }; }, `${snaps.length === 1 ? 'Mahlzeit' : snaps.length + ' Mahlzeiten'} von Claude abgehakt`);
+    done = done.concat(tkIt.map(it => it.id), undoIds);
+    try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
+    try { renderAll(false); } catch (e) {}
+  }
   const fresh = items.filter(it => it && it.id && !it.ev && !it.supp && !done.includes(it.id) && dOf(it) === S.today && !fixedBy.has(it.id));
   const old = items.filter(it => it && it.id && !done.includes(it.id) && (dOf(it) < S.today || fixedBy.has(it.id))).map(it => it.id);
   inboxRetro(items, fixedBy, dOf);
