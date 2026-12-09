@@ -272,20 +272,40 @@ details.how p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 .tl-kcal{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
 .tl-sub{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
 .tl-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.tl-item.meal .tl-body{background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 8px 22px -16px rgb(0 0 0 / .45);padding:10px}
-.tl-item.meal .tl-time{padding-top:30px}
-.tl-item.meal .tl-dot{margin-top:32px}
-.tl-card{display:grid;grid-template-columns:60px minmax(0,1fr);gap:11px;align-items:center}
-.tl-card .tl-head{flex-direction:column;align-items:flex-start;gap:1px}
-.tl-card .tl-name{font-size:15px;line-height:1.25}
-.tl-card .tl-kcal{font-size:12.5px}
-.tl-info{min-width:0}
-.tl-img{width:60px;height:60px;border-radius:16px;object-fit:cover;display:block;background:#1b2130;box-shadow:0 4px 12px -6px rgb(0 0 0 / .5)}
-.tl-ic{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
-.tl-ic .ico{width:26px;height:26px}
-.tl-item.eaten .tl-img{filter:saturate(.75)}
-.tl-item.skipped .tl-img{filter:grayscale(1);opacity:.45}
-.tl-hero{display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover;border-radius:16px;margin:12px 0 8px}
+/* Plan: Zeit über der Kachel, große Foto-Kacheln */
+.tlp::before{left:11px;top:14px}
+.tlp .tl-item{grid-template-columns:24px auto minmax(0,1fr);grid-template-areas:"dot time meta" ". body body";column-gap:8px;row-gap:7px;align-items:center;padding:8px 0}
+.tlp .tl-item .tl-time{grid-area:time;padding:0;font-size:13.5px;font-weight:700;color:var(--ink)}
+.tlp .tl-item .tl-dot{grid-area:dot;margin:0 0 0 5px}
+.tlp .tl-item.train .tl-dot,.tlp .tl-item.ev .tl-dot{margin:0}
+.tlp .tl-item .tl-body{grid-area:body;align-self:start}
+.tl-meta{grid-area:meta;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);min-width:0}
+.tl-meta .chip{font-size:11px;padding:2px 8px}
+.tl-meta .chip .ico{width:12px;height:12px}
+.tlp .tl-now{grid-template-columns:24px auto 1fr;column-gap:8px}
+.tlp .tl-now i{grid-column:1;grid-row:1}
+.tlp .tl-now span{grid-column:2;grid-row:1}
+.tlp .tl-now b{grid-column:3;grid-row:1}
+.tl-item.meal .tl-body{background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 10px 26px -18px rgb(0 0 0 / .55);padding:0;overflow:hidden;border-radius:20px}
+.tl-card{position:relative;display:block;min-height:144px;padding:14px 14px 14px 48%}
+.tl-img,.tl-ic{position:absolute;left:0;top:0;bottom:0;width:60%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 38%,rgb(0 0 0 / .6) 66%,transparent 100%);mask-image:linear-gradient(90deg,#000 38%,rgb(0 0 0 / .6) 66%,transparent 100%)}
+.tl-img{object-fit:cover;object-position:center;display:block;background:#1b2130}
+.tl-ic{display:grid;place-items:center;padding-right:14%;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 26%,transparent),color-mix(in srgb,var(--accent2) 12%,transparent));color:var(--accent)}
+.tl-ic .ico{width:34px;height:34px}
+.tl-info{position:relative;min-width:0;min-height:116px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.tl-card .tl-name{font-size:16px;font-weight:700;line-height:1.22;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.tl-card .tl-kcal{font-size:12.5px;color:var(--muted)}
+.tl-card .tl-kcal b{font-size:15px;color:var(--ink);font-weight:700}
+.tl-mac{display:flex;gap:14px}
+.tl-mac span{display:flex;flex-direction:column;font-size:10.5px;color:var(--muted);line-height:1.2}
+.tl-mac b{font-size:13.5px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.tl-item.eaten .tl-img{filter:saturate(.7) brightness(.9)}
+.tl-item.skipped .tl-img,.tl-item.skipped .tl-ic{filter:grayscale(1);opacity:.4}
+.tl-item.meal .pbody{padding:2px 14px 12px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.tl-item.meal .prow[open] .pbody{padding-top:10px}
+.tl-item.meal .tl-acts{padding:0 14px 14px;margin-top:0}
+.tl-item.meal .prow:not([open]) ~ .tl-acts{display:none}
+.tl-item.meal .tl-body > .kmenu{margin:0 14px 14px}
 .tl-acts button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center}
 .tl-acts button .ico{width:14px;height:14px}
 .tl-now{display:grid;grid-template-columns:46px 26px 1fr;align-items:center;height:22px}
@@ -4473,10 +4493,11 @@ function planDayList(p, R, isToday) {
     const mvAct = s.userMoved ? `<button data-act="meal-reset" data-date="${p.date}" data-slot="${s.id}">${icon('clock')}Zeit zurücksetzen</button>` : '';
     const img = !dish && !s.buy ? mealImg(st && st.state === 'eaten' && st.key ? st.key : s.key) : null;
     const thumb = img ? `<img class="tl-img" src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="tl-ic">${icon(dish ? 'fork-knife' : s.buy ? 'storefront' : s.key === 'kantine' ? 'briefcase' : (s.meal.icon || 'fork-knife'))}</span>`;
-    html += `<li class="tl-item meal ${state} ${isNext ? 'nx' : ''} ${state === 'open' ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${s.t}" data-slot="${s.id}"><span class="tl-time">${s.time}</span><span class="tl-dot"></span>
-      <div class="tl-body"><details class="prow" data-row="${key}" ${open ? 'open' : ''}><summary class="tl-card">${thumb}<div class="tl-info">
-        <div class="tl-head"><span class="tl-name">${dish ? esc(dish) : s.buy ? 'Unterwegs kaufen' : esc(st && st.state === 'eaten' && st.n ? st.n : s.meal.n)}</span><span class="tl-kcal">${state === 'skipped' ? 'ausgelassen' : fmt(tot.kcal) + ' kcal'}${state === 'skipped' ? '' : icon('caret-down', 'pcar')}</span></div>
-        <div class="tl-sub">${chips}</div></div></summary><div class="pbody">${img && state !== 'skipped' ? `<img class="tl-hero" src="${img}" alt="${esc(s.meal.n)}" loading="lazy" decoding="async">` : ''}${body}</div></details>
+    const macs = state === 'skipped' ? `<span class="tl-kcal">ausgelassen</span>`
+      : `<span class="tl-kcal"><b>${fmt(tot.kcal)}</b> kcal${icon('caret-down', 'pcar')}</span><span class="tl-mac"><span><b>${fmt(tot.p)}</b>Eiweiß</span><span><b>${fmt(tot.c)}</b>KH</span><span><b>${fmt(tot.f)}</b>Fett</span></span>`;
+    html += `<li class="tl-item meal ${state} ${isNext ? 'nx' : ''} ${state === 'open' ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${s.t}" data-slot="${s.id}"><span class="tl-time">${s.time}</span><span class="tl-dot"></span><div class="tl-meta">${chips}</div>
+      <div class="tl-body"><details class="prow" data-row="${key}" ${open ? 'open' : ''}><summary class="tl-card ${img ? 'has-img' : ''}">${thumb}<div class="tl-info">
+        <span class="tl-name">${dish ? esc(dish) : s.buy ? 'Unterwegs kaufen' : esc(st && st.state === 'eaten' && st.n ? st.n : s.meal.n)}</span>${macs}</div></summary><div class="pbody">${body}</div></details>
         ${acts || mvAct ? `<div class="tl-acts">${acts}${mvAct}</div>` : ''}${isToday && state === 'open' && s.key === 'kantine' ? kantineMenuHtml(s.id) : ''}</div></li>`;
   }
   if (!nowDone) html += nowRow;
@@ -4485,7 +4506,7 @@ function planDayList(p, R, isToday) {
   return `<div class="card"><div class="spread" style="margin-bottom:6px"><h3>${isToday ? 'Dein Tag' : 'Ablauf'}</h3><span class="muted num" style="font-size:13px">${isToday ? `${eatenN} von ${p.slots.length} gegessen` : `${p.slots.length} Mahlzeiten · tipp für Rezept`}</span></div>
     <p class="tl-movehint" style="margin:0 0 8px">Mahlzeiten und Training lange drücken und ziehen, um sie zu verschieben.</p>
     ${pastN >= 2 ? `<button class="btn soft past-all" data-act="eat-past">${icon('check')}Alles bis jetzt wie geplant gegessen (${pastN})</button>` : ''}
-    <ol class="tl">${html}</ol>
+    <ol class="tl tlp">${html}</ol>
     ${isToday ? `<button class="btn soft" data-act="track-open" style="width:100%;margin-top:12px">${icon('plus')}Essen eintragen</button>` : ''}</div>`;
 }
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.classList && d.classList.contains('prow')) S.rowOpen[d.dataset.row] = d.open; if (d && d.classList && d.classList.contains('gex')) S.gxOpen[d.dataset.gxr] = d.open; }, true);
