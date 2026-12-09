@@ -662,7 +662,7 @@ details.how p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 .shop .done .nm{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
 .shop .tag{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--accent)}
 .shop .tag .ico{width:12px;height:12px}
-.shop .frz{grid-column:2 / -1;display:grid;gap:4px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--ink);font-size:13px;line-height:1.35;font-weight:400}
+.shop .frz{grid-column:2 / -1;display:flex;align-items:center;gap:7px;justify-self:start;padding:6px 11px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--ink);font-size:13px;line-height:1.35;font-weight:400}
 .shop .frz-h{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:2px}
 .shop .frz-h .ico{width:14px;height:14px;flex:none;color:var(--accent)}
 .shop .frz-r{display:grid;grid-template-columns:58px 1fr;gap:8px}
@@ -1507,6 +1507,11 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 .gf-ws em{font-style:normal;font-size:13px;font-weight:600;color:var(--muted)}
 .gf-sets{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .gf-sets span{min-width:38px;height:26px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted)}
+.gf-sets button{min-width:38px;height:26px;padding:0 9px;border-radius:999px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer}
+.gf-sets button.ok{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.gf-sets button.now{background:var(--accent);color:#fff;outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent);outline-offset:2px}
+.gf-edh{margin:-2px 0 0;text-align:center;font-size:11.5px;color:var(--muted)}
+.gtip[data-act]{cursor:pointer}
 .gf-sets span.gf-sl{background:none;min-width:0;padding:0 4px 0 0;font-weight:600}
 .gf-sets span.ok{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .gf-sets span.now{background:var(--accent);color:#fff}
@@ -1604,7 +1609,7 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 .wz-pc > span,.wz-quick > span{font-size:12px;font-weight:600;color:var(--muted)}
 .wz-pc small{font-size:12px;color:var(--muted)}
 .wz-pc .chipwrap .pchip{min-width:40px;justify-content:center}
-.hn-logrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin-top:-4px;align-items:center}
+.hn-logrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:-4px;align-items:center}
 .alt-list{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:8px}
 .alt-it{width:100%;text-align:left;display:grid;gap:3px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card2, transparent);color:inherit;font:inherit;cursor:pointer}
 .alt-it:active{transform:scale(.98)}
@@ -1944,10 +1949,7 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
         <div class="hn-more-b" id="hnMore" hidden></div>
       </section>
       <div class="hn" id="hnNow" style="--i:1"></div>
-      <div class="hn-logrow" style="--i:1"><button class="btn soft hn-log" data-act="track-open" aria-label="Essen eintragen"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Essen</button>
-        <button class="btn hn-mic" data-voice aria-label="Gedrückt halten und sagen, was du gegessen hast"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg>Sprechen</button>
-        <button class="drink-btn" data-act="dr-open" aria-label="Getränk eintragen"><svg class="ico" aria-hidden="true"><use href="#i-drop"/></svg></button>
-        <span class="beer-w"><button class="beer-btn" data-act="beer" aria-label="Ein Bier (0,5 l) eintragen"><svg class="ico" aria-hidden="true"><use href="#i-beer"/></svg><span class="beer-n" data-beer-n hidden>0</span></button><button class="beer-minus" data-act="beer-minus" aria-label="Ein Bier weniger" hidden>−</button></span></div>
+      <div class="hn-logrow" style="--i:1"><button class="btn soft hn-log" data-act="track-open"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Essen eintragen</button></div>
       <div id="shopAsk" style="--i:2"></div>
       <section class="card hn hn-list" id="hnList" style="--i:2" aria-label="Heute erledigen"></section>
       <div id="phaseCard" style="--i:0"></div>
@@ -4450,8 +4452,8 @@ function shopList(items, key, extraStock) {
   return CATS.filter(([c]) => groups[c]).map(([c, n]) => `<div class="cat-h">${icon(CAT_ICON[c] || 'package')}${n}</div><ul class="shop">${groups[c].map(it => {
     const F = FOODS[it.food], done = !!checked[it.food];
     const q = it.stockRow ? `1 × ${F.packLabel}` : (it.qty.pieces ? `${it.qty.n} ${it.qty.label}` : `${it.qty.n} × ${it.qty.label}`);
-    const need = it.stockRow ? 'Vorrat auffüllen' : `Du brauchst ${F.piece && (it.qty.pieces || it.food === 'eggs') ? Math.round(it.g / F.piece) + ' ' + F.pn[Math.round(it.g / F.piece) === 1 ? 0 : 1] : fmt(it.g) + ' ' + (F.unit || 'g')} für ${listDe(it.days)}`;
-    const rest = it.fromStock ? `. ${fmt(it.fromStock)} ${F.unit || 'g'} hast du noch zuhause` : '';
+    const need = it.stockRow ? 'Vorrat auffüllen' : `${F.piece && (it.qty.pieces || it.food === 'eggs') ? Math.round(it.g / F.piece) + ' ' + F.pn[Math.round(it.g / F.piece) === 1 ? 0 : 1] : fmt(it.g) + ' ' + (F.unit || 'g')}`;
+    const rest = it.fromStock ? ` · ${fmt(it.fromStock)} ${F.unit || 'g'} hast du zuhause` : '';
     return `<li><button data-act="shop" data-key="${key}" data-food="${it.food}" class="${done ? 'done' : ''}" aria-pressed="${done}">
       <span class="box">${icon('check')}</span>
       <span class="nm">${esc(F.n).replace(/(\d) %/g, '$1\u00a0%')}<small>${esc(need + rest)}</small></span>
@@ -4467,10 +4469,9 @@ function freezeBags(it) {
   return { fresh: all.filter(d => d.off < 2).map(d => ({ ...d, g: r10(d.g) })), bags: all.filter(d => d.off >= 2).map(d => ({ ...d, g: r10(d.g) })) };
 }
 function freezePlanHtml(it) {
-  const { fresh, bags } = freezeBags(it); if (!bags.length) return '';
-  const lab = d => `${d.day}${d.labels.length > 1 ? ' (' + d.labels.join(' + ') + ')' : ''}`;
-  const row = (d, what) => `<span class="frz-r"><b>${fmt(d.g)} g</b><span>${what} · ${esc(lab(d))}</span></span>`;
-  return `<span class="frz"><span class="frz-h">${icon('snowflake')}Gleich nach dem Einkauf aufteilen</span>${fresh.map(d => row(d, 'Kühlschrank')).join('')}${bags.map((d, i) => row(d, `Beutel ${i + 1} einfrieren`)).join('')}<span class="frz-n">Der Rest der Packung kommt in den letzten Beutel.</span></span>`;
+  const { bags } = freezeBags(it); if (!bags.length) return '';
+  const F = FOODS[it.food], buy = F && F.pack && it.qty && !it.qty.pieces ? it.qty.n * F.pack : 0, left = buy - it.g;
+  return `<span class="frz">${icon('snowflake')}<span>Einfrieren: ${bags.map(d => `<b>${fmt(d.g)} g</b>`).join(' + ')}${left >= 50 ? ` + Rest (${fmt(Math.round(left / 10) * 10)} g)` : ''}</span></span>`;
 }
 const spiceMissSet = () => new Set(S.prefs.spiceMiss || []);
 function spiceLine(key) {
@@ -6309,6 +6310,19 @@ async function inboxCheck(force) {
     try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
     toast(spIt.length === 1 ? `${spIt[0].supp.n}: Serie von Claude eingetragen` : 'Supplement-Serien von Claude eingetragen'); try { renderToday(); } catch (e) {}
   }
+  // Ziel-Datum einer laufenden Challenge ändern ("chdate": { from: "2027-05-21", to: "2027-03-20" }); der Start bleibt, damit der Fortschritt erhalten bleibt
+  const cdIt = items.filter(it => it && it.id && it.chdate && /^\d{4}-\d\d-\d\d$/.test(it.chdate.to || '') && !done.includes(it.id) && dOf(it) <= S.today);
+  if (cdIt.length) {
+    let hit = 0; const list = (S.prefs.challenges || []).map(c => ({ ...c }));
+    for (const it of cdIt) {
+      let tgt = list.filter(c => c.date === it.chdate.from);
+      if (!tgt.length) { const run = list.filter(c => c.date >= S.today); if (run.length === 1) tgt = run; }
+      for (const c of tgt) if ((c.start || S.today) < it.chdate.to) { c.date = it.chdate.to; hit++; }
+    }
+    if (hit) { S.prefs = { ...S.prefs, challenges: list }; Store.savePrefs(); try { renderChallenge(true); renderAccSummaries(); renderAll(false); } catch (e) {} toast('Challenge-Datum von Claude geändert'); }
+    done = done.concat(cdIt.map(it => it.id));
+    try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
+  }
   // Geplante Mahlzeiten von heute abhaken ("tick": { names: ["geschnetzeltes", "isoclear"], undo: ["inbox-id", …] }); undo nimmt Einträge von Claude zurück, die stattdessen dazugerechnet wurden
   const tkIt = items.filter(it => it && it.id && it.tick && !done.includes(it.id) && dOf(it) === S.today);
   if (tkIt.length && todayPlan) {
@@ -7741,7 +7755,6 @@ function renderWizard() {
     // Jedes Wort zählt einzeln: „Schweinefilet mit Pfefferrahm“ findet Steak & Filet
     el.innerHTML = `<h3 class="wz-h">Was hast du gegessen?</h3>
       <div class="vbox">
-        <button class="vmic" data-voice aria-label="Gedrückt halten und sagen, was du gegessen hast">${icon('mic')}<span><b>Gedrückt halten und sprechen</b><small>z. B. „Mittags drei kleine Schnitzel mit Reis“</small></span></button>
         ${S.vText ? `<div class="field" style="margin:0"><label for="vIn">Sag es über das Mikrofon der Tastatur oder tipp es</label><textarea id="vIn" rows="2" autocomplete="off" placeholder="z. B. 2 Scheiben Vollkornbrot mit Butter und 25 g Erdnüsse">${esc(S.vDraft || '')}</textarea></div>
           <button class="btn sm" data-act="v-go" style="justify-self:start">${icon('check')}Verstehen</button>` : `<button class="linkbtn" data-act="v-text" style="justify-self:start;font-size:13px">Lieber als Satz tippen</button>`}
         ${S.vMiss ? `<p class="fhint" role="alert" style="margin:0">Nicht verstanden: „${esc(S.vMiss)}“. Sag es mit anderen Worten oder wähl unten das Gericht.</p>` : ''}
@@ -8512,6 +8525,8 @@ document.addEventListener('click', e => {
   }
   if (a === 'gx-undone') { const D = gymDraft(), E = exDraft(exById(b.dataset.id), D); E.done = false; E.si = 0; saveDraft(); renderFort(); return; }
   if (a === 'gx-list') { S.gxList = !S.gxList; renderFort(); return; }
+  if (a === 'tip-hide') { const D = gymDraft(); D.tipHide = { ...(D.tipHide || {}), [b.dataset.id]: true }; saveDraft(); renderFort(); return; }
+  if (a === 'gf-ed') { const D = gymDraft(), o = gymOrder(D)[D.cur]; if (o) { const E = exDraft(o.ex, D), i = +b.dataset.i; E.ed = E.ed === i ? null : i; saveDraft(); renderFort(); } return; }
   if (a === 'gf-redo') { const D = gymDraft(), o = gymOrder(D)[D.cur]; if (o) { const E = exDraft(o.ex, D); E.si = Math.max(0, E.r.length - 1); saveDraft(); renderFort(); } return; }
   if (a === 'gf-rep' || a === 'gf-set' || a === 'gf-skip' || a === 'gf-prev' || a === 'gf-all' || a === 'gf-go') {
     const D = gymDraft(), order = gymOrder(D);
@@ -8519,10 +8534,11 @@ document.addEventListener('click', e => {
     if (a === 'gf-prev') { D.cur = Math.max(0, (D.cur || 0) - 1); saveDraft(); renderFort(); return; }
     if (a === 'gf-skip') { D.cur = Math.min(order.length, (D.cur || 0) + 1); saveDraft(); renderFort(); return; }
     const o = order[D.cur]; if (!o) return;
-    const ex = o.ex, E = exDraft(ex, D), si = Math.min(E.si || 0, E.r.length - 1);
+    const ex = o.ex, E = exDraft(ex, D), si = E.ed != null ? E.ed : Math.min(E.si || 0, E.r.length - 1);
     if (a === 'gf-rep') { E.r = E.r.slice(); E.r[si] = Math.max(0, (+E.r[si] || 0) + (+b.dataset.d) * (ex.time ? 5 : 1)); E.edited = true; saveDraft(); renderFort(); return; }
     if (a === 'gf-all') { E.si = E.r.length; E.done = true; return gfAdvance(D, order, `${ex.n}: wie letztes Mal`); }
     if (a === 'gf-set') {
+      if (E.ed != null) { E.ed = null; saveDraft(); renderFort(); toast(`Satz ${si + 1} geändert: ${E.r[si]} ${ex.time ? 's' : 'Wdh.'}`); return; }
       E.si = si + 1; E.done = true;
       if (E.si >= E.r.length) return gfAdvance(D, order, `${ex.n} geschafft${order[D.cur + 1] ? `, weiter mit ${order[D.cur + 1].ex.n}` : ''}`);
       saveDraft(); renderFort(); toast(`Satz ${si + 1}: ${E.r[si]} ${ex.time ? 's' : 'Wdh.'}`); return;
@@ -9879,11 +9895,12 @@ function gymExBlock(ex, D) {
   const unitW = ex.time ? 'kg extra' : ex.uni ? 'kg pro Seite' : 'kg', unitR = ex.time ? 'Sek.' : 'Wdh.';
   const sumNow = `${+E.w ? dec1(+E.w) + ' kg · ' : ''}${E.r.join(' · ')}${ex.time ? ' s' : ''}`;
   const sub = E.done ? `${icon('check')} ${sumNow}` : lastH ? `Letztes Mal: ${+workW(lastH.sets) ? dec1(workW(lastH.sets)) + ' kg · ' : ''}${lastH.sets.map(st => st[1]).join(' · ')}` : 'Noch nicht eingetragen';
-  const tipHtml = !tip ? '' : tip.kind === 'up'
-    ? `<div class="gtip up">${icon('trend-up')}<div><p><b>Stark!</b> Letztes Mal ${tip.reps.every(r => r === tip.top) ? `in allen Sätzen ${tip.top} Wdh.` : `in allen Sätzen ${tip.top} oder mehr Wdh.`} mit ${dec1(tip.w)} kg. Zeit fürs nächste Level: <b>${dec1(tip.to)} kg</b>${ex.reps ? '' : `, dann reichen erst mal ${tip.target} Wdh.`}</p>${+E.w < tip.to ? `<button class="btn sm" data-act="gx-up" data-id="${esc(ex.id)}">${icon('plus')}Auf ${dec1(tip.to)} kg erhöhen</button>` : ''}</div></div>`
-    : tip.reps.some(r => r < tip.top) ? `<div class="gtip hold">${icon('target')}<div><p>Bleib bei <b>${dec1(tip.w)} kg</b>, bis du in allen Sätzen ${tip.top} Wdh. schaffst. Letztes Mal: ${tip.reps.join(' · ')}.</p></div></div>` : '';
+  const tipOff = !!(D.tipHide && D.tipHide[ex.id]);
+  const tipHtml = !tip || tipOff ? '' : tip.kind === 'up'
+    ? `<div class="gtip up" data-act="tip-hide" data-id="${esc(ex.id)}" title="Antippen zum Ausblenden">${icon('trend-up')}<div><p><b>Stark!</b> Letztes Mal ${tip.reps.every(r => r === tip.top) ? `in allen Sätzen ${tip.top} Wdh.` : `in allen Sätzen ${tip.top} oder mehr Wdh.`} mit ${dec1(tip.w)} kg. Zeit fürs nächste Level: <b>${dec1(tip.to)} kg</b>${ex.reps ? '' : `, dann reichen erst mal ${tip.target} Wdh.`}</p>${+E.w < tip.to ? `<button class="btn sm" data-act="gx-up" data-id="${esc(ex.id)}">${icon('plus')}Auf ${dec1(tip.to)} kg erhöhen</button>` : ''}</div></div>`
+    : tip.reps.some(r => r < tip.top) ? `<div class="gtip hold" data-act="tip-hide" data-id="${esc(ex.id)}" title="Antippen zum Ausblenden">${icon('target')}<div><p>Bleib bei <b>${dec1(tip.w)} kg</b>, bis du in allen Sätzen ${tip.top} Wdh. schaffst. Letztes Mal: ${tip.reps.join(' · ')}.</p></div></div>` : '';
   return `<details class="gex" data-gxr="${esc(ex.id)}" ${open ? 'open' : ''}><summary class="gex-top"><div><b>${esc(ex.n)}</b><small>${sub}</small></div>
-      <span class="gex-r">${!E.done && tip && tip.kind === 'up' ? `<span class="chip upc">${icon('trend-up')}${dec1(tip.to)}</span>` : ''}${lastH || E.done || ex.time || ex.bw ? `<button class="gx-q ${E.done ? 'on' : ''}" data-act="gx-quick" data-id="${esc(ex.id)}" aria-pressed="${E.done}" aria-label="${esc(ex.n)} gemacht">${icon('check')}</button>` : ''}${icon('caret-down', 'pcar')}</span></summary>
+      <span class="gex-r">${!E.done && !tipOff && tip && tip.kind === 'up' ? `<span class="chip upc">${icon('trend-up')}${dec1(tip.to)}</span>` : ''}${lastH || E.done || ex.time || ex.bw ? `<button class="gx-q ${E.done ? 'on' : ''}" data-act="gx-quick" data-id="${esc(ex.id)}" aria-pressed="${E.done}" aria-label="${esc(ex.n)} gemacht">${icon('check')}</button>` : ''}${icon('caret-down', 'pcar')}</span></summary>
     <div class="gex-in">
       ${ex.de ? `<p class="gex-de">${esc(ex.de)}${best ? ` · Bestwert ${setTxt(ex, best)}` : ''}</p>` : ''}
       ${tipHtml}
@@ -9914,9 +9931,10 @@ function gymFocusHtml(D, order) {
   }
   const { ex, g } = order[D.cur], E = exDraft(ex, D), hist = exHistory(ex.id), lastH = hist[hist.length - 1], tip = progTip(ex);
   if (E.si == null) E.si = 0;
-  const si = Math.min(E.si, E.r.length - 1), rest = n - D.cur - 1, unit = ex.time ? 'Sek.' : 'Wdh.';
+  if (E.ed != null && !(E.ed >= 0 && E.ed < E.r.length && E.ed < E.si)) E.ed = null;
+  const ed = E.ed != null, si = ed ? E.ed : Math.min(E.si, E.r.length - 1), rest = n - D.cur - 1, unit = ex.time ? 'Sek.' : 'Wdh.';
   const w = num(E.w), stepW = ex.uni || !(w >= 20) ? 1 : 2.5;
-  const tipHtml = tip && tip.kind === 'up' ? `<div class="gtip up">${icon('trend-up')}<div><p>Letztes Mal alle Sätze geschafft. Zeit für <b>${dec1(tip.to)} kg</b>.</p><button class="btn soft sm" data-act="gx-up" data-id="${esc(ex.id)}">Auf ${dec1(tip.to)} kg erhöhen</button></div></div>` : '';
+  const tipHtml = tip && tip.kind === 'up' && !(D.tipHide && D.tipHide[ex.id]) ? `<div class="gtip up" data-act="tip-hide" data-id="${esc(ex.id)}" title="Antippen zum Ausblenden">${icon('trend-up')}<div><p>Letztes Mal alle Sätze geschafft. Zeit für <b>${dec1(tip.to)} kg</b>.</p><button class="btn soft sm" data-act="gx-up" data-id="${esc(ex.id)}">Auf ${dec1(tip.to)} kg erhöhen</button></div></div>` : '';
   return `<div class="gf">
     <div class="gf-top"><span>${esc((GDAYS.find(x => x[0] === D.day) || [0, 'Training'])[1])} · Übung ${D.cur + 1} von ${n}</span><span>${rest ? `noch ${rest} ${rest === 1 ? 'Übung' : 'Übungen'}` : 'letzte Übung'}</span></div>
     <div class="gf-bar" aria-hidden="true"><i style="width:${Math.round(D.cur / n * 100)}%"></i></div>
@@ -9926,9 +9944,10 @@ function gymFocusHtml(D, order) {
     ${tipHtml}
     <div class="gf-w"><span class="gf-l">${ex.time ? 'Zusatzgewicht' : ex.uni ? 'Arbeitsgewicht pro Seite' : 'Arbeitsgewicht'}</span>
       <div class="gf-ws"><button data-act="gw-step" data-id="${esc(ex.id)}" data-d="-${stepW}" aria-label="${String(stepW).replace('.', ',')} kg weniger">${icon('minus')}</button><label><input inputmode="decimal" autocomplete="off" data-gw="${esc(ex.id)}" value="${E.w === '' || E.w == null ? '' : String(E.w).replace('.', ',')}" placeholder="0" aria-label="Arbeitsgewicht ${esc(ex.n)}"><em>kg</em></label><button data-act="gw-step" data-id="${esc(ex.id)}" data-d="${stepW}" aria-label="${String(stepW).replace('.', ',')} kg mehr">${icon('plus')}</button></div></div>
-    <div class="gf-sets" aria-label="Satz ${si + 1} von ${E.r.length}"><span class="gf-sl">Satz ${si + 1}/${E.r.length}</span>${E.r.map((r, i) => `<span class="${i < E.si ? 'ok' : i === si ? 'now' : ''}">${i < E.si ? icon('check') : ''}${r}</span>`).join('')}</div>
-    ${E.si >= E.r.length ? `<div class="gf-big fin"><button class="gf-ok" data-act="gf-skip"><b>${icon('check')}</b><small>Fertig · weiter</small></button></div>
-    <div class="gf-links"><button data-act="gf-prev" ${D.cur ? '' : 'hidden'}>${icon('arrow-left')}Zurück</button><button data-act="gf-redo">Letzten Satz ändern</button><span></span></div>` : `<div class="gf-big"><button class="gf-pm" data-act="gf-rep" data-d="-1" aria-label="Eine Wiederholung weniger">${icon('minus')}</button><button class="gf-ok" data-act="gf-set" aria-label="Satz ${si + 1} mit ${E.r[si]} ${unit} bestätigen"><b>${E.r[si]}</b><small>${unit} · ${icon('check')} bestätigen</small></button><button class="gf-pm" data-act="gf-rep" data-d="1" aria-label="Eine Wiederholung mehr">${icon('plus')}</button></div>
+    <div class="gf-sets" aria-label="Satz ${si + 1} von ${E.r.length}"><span class="gf-sl">${ed ? `Satz ${si + 1} ändern` : `Satz ${si + 1}/${E.r.length}`}</span>${E.r.map((r, i) => i < E.si ? `<button class="ok${ed && i === si ? ' now' : ''}" data-act="gf-ed" data-i="${i}" aria-label="Satz ${i + 1} ändern">${icon('check')}${r}</button>` : `<span class="${!ed && i === si ? 'now' : ''}">${r}</span>`).join('')}</div>
+    ${!ed && E.si < E.r.length && E.si > 0 ? '<p class="gf-edh">Gemachte Sätze antippen, um sie zu ändern</p>' : ''}
+    ${E.si >= E.r.length && !ed ? `<div class="gf-big fin"><button class="gf-ok" data-act="gf-skip"><b>${icon('check')}</b><small>Fertig · weiter</small></button></div>
+    <div class="gf-links"><button data-act="gf-prev" ${D.cur ? '' : 'hidden'}>${icon('arrow-left')}Zurück</button><button data-act="gf-redo">Letzten Satz ändern</button><span></span></div>` : `<div class="gf-big"><button class="gf-pm" data-act="gf-rep" data-d="-1" aria-label="Eine Wiederholung weniger">${icon('minus')}</button><button class="gf-ok" data-act="gf-set" aria-label="Satz ${si + 1} mit ${E.r[si]} ${unit} ${ed ? 'speichern' : 'bestätigen'}"><b>${E.r[si]}</b><small>${unit} · ${icon('check')} ${ed ? 'speichern' : 'bestätigen'}</small></button><button class="gf-pm" data-act="gf-rep" data-d="1" aria-label="Eine Wiederholung mehr">${icon('plus')}</button></div>
     <div class="gf-links">${D.cur ? `<button data-act="gf-prev">${icon('arrow-left')}Zurück</button>` : '<span></span>'}${E.si === 0 && lastH ? `<button data-act="gf-all">Alles wie letztes Mal</button>` : `<button data-act="gx-add" data-id="${esc(ex.id)}">${icon('plus')}Satz dazu</button>`}<button data-act="gf-skip">Überspringen${icon('arrow-right')}</button></div>`}
   </div>`;
 }
