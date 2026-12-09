@@ -272,6 +272,20 @@ details.how p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 .tl-kcal{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
 .tl-sub{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
 .tl-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tl-item.meal .tl-body{background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 8px 22px -16px rgb(0 0 0 / .45);padding:10px}
+.tl-item.meal .tl-time{padding-top:30px}
+.tl-item.meal .tl-dot{margin-top:32px}
+.tl-card{display:grid;grid-template-columns:60px minmax(0,1fr);gap:11px;align-items:center}
+.tl-card .tl-head{flex-direction:column;align-items:flex-start;gap:1px}
+.tl-card .tl-name{font-size:15px;line-height:1.25}
+.tl-card .tl-kcal{font-size:12.5px}
+.tl-info{min-width:0}
+.tl-img{width:60px;height:60px;border-radius:16px;object-fit:cover;display:block;background:#1b2130;box-shadow:0 4px 12px -6px rgb(0 0 0 / .5)}
+.tl-ic{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.tl-ic .ico{width:26px;height:26px}
+.tl-item.eaten .tl-img{filter:saturate(.75)}
+.tl-item.skipped .tl-img{filter:grayscale(1);opacity:.45}
+.tl-hero{display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover;border-radius:16px;margin:12px 0 8px}
 .tl-acts button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center}
 .tl-acts button .ico{width:14px;height:14px}
 .tl-now{display:grid;grid-template-columns:46px 26px 1fr;align-items:center;height:22px}
@@ -4390,6 +4404,9 @@ function planNotes(p, R) {
   if (R.gap.kcal < -150) notes.push(`<div class="note warn">${icon('warning-circle')}<p>Mit dem restlichen Plan landest du heute bei etwa ${fmt(R.projected.kcal)} kcal, ${fmt(-R.gap.kcal)} über dem Ziel. Kein Drama, morgen einfach normal weiter.</p></div>`);
   return notes.join('');
 }
+/* Fotos der Gerichte (einheitlich: weißer Teller auf dunklem Schiefer) */
+const MEAL_IMGS = new Set(['chickenbox', 'burgerbowl', 'curry', 'bolognese', 'turkeywrap', 'steak', 'gnocchi', 'couscous', 'turkeyrice', 'salmon', 'friedrice', 'geschnetzeltes', 'wraps', 'tunabowl', 'pasta', 'chili', 'ofen', 'porridge', 'eggbread', 'pancakes', 'muesli', 'rollbf']);
+const mealImg = k => k && MEAL_IMGS.has(k) ? `img/meals/${k}.jpg` : null;
 function planDayList(p, R, isToday) {
   const meals = isToday ? (S.log.meals || {}) : {}, now = nowMin(), pr = S.profile;
   const rows = p.slots.map(s => ({ kind: 'slot', t: s.t, s }));
@@ -4454,10 +4471,12 @@ function planDayList(p, R, isToday) {
       : S.slotEdit && S.slotEdit.id === s.id ? ''
       : `<button data-act="eat" data-slot="${s.id}">${icon('check')}Gegessen</button>${canEdit ? `<button data-act="slot-edit" data-slot="${s.id}">${icon('pencil-simple')}Andere Menge</button>` : ''}${canEdit && !(s.meal && s.meal.planned) ? `<button data-act="alt-open" data-slot="${s.id}">${icon('swap')}Anderes Gericht</button>` : ''}<button data-act="skip" data-slot="${s.id}">${icon('x')}Auslassen</button>`;
     const mvAct = s.userMoved ? `<button data-act="meal-reset" data-date="${p.date}" data-slot="${s.id}">${icon('clock')}Zeit zurücksetzen</button>` : '';
-    html += `<li class="tl-item ${state} ${isNext ? 'nx' : ''} ${state === 'open' ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${s.t}" data-slot="${s.id}"><span class="tl-time">${s.time}</span><span class="tl-dot"></span>
-      <div class="tl-body"><details class="prow" data-row="${key}" ${open ? 'open' : ''}><summary>
+    const img = !dish && !s.buy ? mealImg(st && st.state === 'eaten' && st.key ? st.key : s.key) : null;
+    const thumb = img ? `<img class="tl-img" src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="tl-ic">${icon(dish ? 'fork-knife' : s.buy ? 'storefront' : s.key === 'kantine' ? 'briefcase' : (s.meal.icon || 'fork-knife'))}</span>`;
+    html += `<li class="tl-item meal ${state} ${isNext ? 'nx' : ''} ${state === 'open' ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${s.t}" data-slot="${s.id}"><span class="tl-time">${s.time}</span><span class="tl-dot"></span>
+      <div class="tl-body"><details class="prow" data-row="${key}" ${open ? 'open' : ''}><summary class="tl-card">${thumb}<div class="tl-info">
         <div class="tl-head"><span class="tl-name">${dish ? esc(dish) : s.buy ? 'Unterwegs kaufen' : esc(st && st.state === 'eaten' && st.n ? st.n : s.meal.n)}</span><span class="tl-kcal">${state === 'skipped' ? 'ausgelassen' : fmt(tot.kcal) + ' kcal'}${state === 'skipped' ? '' : icon('caret-down', 'pcar')}</span></div>
-        <div class="tl-sub">${chips}</div></summary><div class="pbody">${body}</div></details>
+        <div class="tl-sub">${chips}</div></div></summary><div class="pbody">${img && state !== 'skipped' ? `<img class="tl-hero" src="${img}" alt="${esc(s.meal.n)}" loading="lazy" decoding="async">` : ''}${body}</div></details>
         ${acts || mvAct ? `<div class="tl-acts">${acts}${mvAct}</div>` : ''}${isToday && state === 'open' && s.key === 'kantine' ? kantineMenuHtml(s.id) : ''}</div></li>`;
   }
   if (!nowDone) html += nowRow;
