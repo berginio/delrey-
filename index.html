@@ -6193,6 +6193,7 @@ const Sync = {
       if (f) { let txt = f.content; if (f.truncated || !txt) txt = await (await fetch(f.raw_url, { cache: 'no-store' })).text(); try { R = JSON.parse(txt); } catch (e) { R = null; } }
       if (R && (R.app !== 'DEL REY' || !R.data)) R = null;
       if (typeof sheetCtx !== 'undefined' && sheetCtx) return false;
+      if (!R && S.profile && S.profile.example) return false;   // frisches Gerät ohne eigene Daten schickt nichts, es wartet auf das andere
       const st = this.st(), first = !st.base, base = st.base || {}, lc = st.lc || {}, now = Date.now();
       const L = this.local(), RD = R ? R.data : {}, mt = { ...(R && R.mt || {}) }, out = {}, nb = {};
       let gotNew = false, push = !R;
