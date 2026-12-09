@@ -1605,6 +1605,10 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 .wz-pc small{font-size:12px;color:var(--muted)}
 .wz-pc .chipwrap .pchip{min-width:40px;justify-content:center}
 .hn-logrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin-top:-4px;align-items:center}
+.alt-list{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:8px}
+.alt-it{width:100%;text-align:left;display:grid;gap:3px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card2, transparent);color:inherit;font:inherit;cursor:pointer}
+.alt-it:active{transform:scale(.98)}
+.alt-it small{font-size:13px}
 .drink-btn{width:46px;height:46px;border-radius:50%;border:0;background:#14a3e6;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -10px rgb(20 163 230 / .8);transition:transform .12s}
 .drink-btn:active{transform:scale(.9)}
 .drink-btn .ico{width:24px;height:24px}
@@ -3031,7 +3035,7 @@ function slotsFor(d, type, pr, hist) {
   const dkey = isoDate(d);
   const pinD = pr.mealPin && pr.mealPin[dkey];
   if (pinD) for (const sl of slots) {
-    const k = pinD[sl.id]; if (!k || !MEALS[k] || sl.buy || sl.atWork) continue;
+    const k = pinD[sl.id]; if (!k || !MEALS[k] || sl.buy || sl.key === 'kantine') continue;
     const m = resolveMeal(k, pr.taste, new Set()) || { ...MEALS[k], key: k };
     sl.meal = { ...m, replaced: null, pinned: true }; sl.key = m.key || k; usedMeals.add(sl.key);
   }
@@ -3427,7 +3431,7 @@ const Store = {
     S.train = { ...emptyTrain(), ...(this.ls('train') || {}) };
     S.shop = this.ls('shop') || {};
     this.got = new Set(['prefs', 'train', 'profile', 'log']);
-    const pf = this.ls('prefs'); if (pf) S.prefs = { taste: { foods: {}, meals: {}, ...(pf.taste || {}) }, challenge: pf.challenge || null, challenges: migrateCh(pf), swaps: pf.swaps || {}, creaDays: pf.creaDays || [], dishes: pf.dishes || [], recent: pf.recent || [], favs: pf.favs || [], events: pf.events || [], trackDays: pf.trackDays || [], phasePlan: pf.phasePlan || null, spiceMiss: pf.spiceMiss || [], pantry: pf.pantry || [], beer: pf.beer || {}, planFoods: pf.planFoods || {}, planExtra: pf.planExtra || {}, mealPin: pf.mealPin || {}, shopSnap: pf.shopSnap || {}, nut: pf.nut || {}, kantine: pf.kantine || [] };
+    const pf = this.ls('prefs'); if (pf) S.prefs = { taste: { foods: {}, meals: {}, ...(pf.taste || {}) }, challenge: pf.challenge || null, challenges: migrateCh(pf), swaps: pf.swaps || {}, creaDays: pf.creaDays || [], dishes: pf.dishes || [], recent: pf.recent || [], favs: pf.favs || [], events: pf.events || [], trackDays: pf.trackDays || [], phasePlan: pf.phasePlan || null, spiceMiss: pf.spiceMiss || [], pantry: pf.pantry || [], beer: pf.beer || {}, planFoods: pf.planFoods || {}, planExtra: pf.planExtra || {}, mealPin: pf.mealPin || {}, mealPinOrig: pf.mealPinOrig || {}, shopSnap: pf.shopSnap || {}, nut: pf.nut || {}, kantine: pf.kantine || [] };
     backfillTracked();
     renderAll(true); renderChallenge(true);
   },
@@ -3450,7 +3454,7 @@ const Store = {
     this.subShop();
     this.unsub.prefs = db.doc(this.base).collection('prefs').doc('main').onSnapshot(snap => {
       const d = snap.exists ? snap.data() : {}; this.got.add('prefs');
-      S.prefs = { taste: { foods: {}, meals: {}, ...(d.taste || {}) }, challenge: d.challenge || null, challenges: migrateCh(d), swaps: d.swaps || {}, creaDays: d.creaDays || [], dishes: d.dishes || [], recent: d.recent || [], favs: d.favs || [], events: d.events || [], trackDays: d.trackDays || [], phasePlan: d.phasePlan || null, spiceMiss: d.spiceMiss || [], pantry: d.pantry || [], beer: d.beer || {}, planFoods: d.planFoods || {}, planExtra: d.planExtra || {}, mealPin: d.mealPin || {}, shopSnap: d.shopSnap || {}, nut: d.nut || {}, kantine: d.kantine || [] };
+      S.prefs = { taste: { foods: {}, meals: {}, ...(d.taste || {}) }, challenge: d.challenge || null, challenges: migrateCh(d), swaps: d.swaps || {}, creaDays: d.creaDays || [], dishes: d.dishes || [], recent: d.recent || [], favs: d.favs || [], events: d.events || [], trackDays: d.trackDays || [], phasePlan: d.phasePlan || null, spiceMiss: d.spiceMiss || [], pantry: d.pantry || [], beer: d.beer || {}, planFoods: d.planFoods || {}, planExtra: d.planExtra || {}, mealPin: d.mealPin || {}, mealPinOrig: d.mealPinOrig || {}, shopSnap: d.shopSnap || {}, nut: d.nut || {}, kantine: d.kantine || [] };
       renderAll(false); renderChallenge(true);
     }, () => {});
   },
@@ -3505,7 +3509,7 @@ const Store = {
     const swaps = Object.fromEntries(Object.entries(S.prefs.swaps || {}).filter(([k]) => k.slice(0, 10) >= old));
     const chs = S.prefs.challenges || [];
     const main = chs.slice().filter(c => c.date >= S.today).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
-    const d = { taste: S.prefs.taste, challenges: chs, challenge: main ? { title: main.title, with: main.with, date: main.date, start: main.start } : null, swaps, creaDays: (S.prefs.creaDays || []).slice(-120), dishes: S.prefs.dishes || [], recent: S.prefs.recent || [], favs: S.prefs.favs || [], events: (S.prefs.events || []).filter(e => e.date >= isoDate(addDays(new Date(), -2))), trackDays: (S.prefs.trackDays || []).slice(-400), phasePlan: S.prefs.phasePlan || null, spiceMiss: S.prefs.spiceMiss || [], pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, beer: S.prefs.beer || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, mealPin: Object.fromEntries(Object.entries(S.prefs.mealPin || {}).filter(([k]) => k >= isoDate(addDays(new Date(), -2)))), nut: S.prefs.nut || {}, kantine: (S.prefs.kantine || []).filter(k => k.d >= isoDate(addDays(new Date(), -3))), updatedAt: Date.now() };
+    const d = { taste: S.prefs.taste, challenges: chs, challenge: main ? { title: main.title, with: main.with, date: main.date, start: main.start } : null, swaps, creaDays: (S.prefs.creaDays || []).slice(-120), dishes: S.prefs.dishes || [], recent: S.prefs.recent || [], favs: S.prefs.favs || [], events: (S.prefs.events || []).filter(e => e.date >= isoDate(addDays(new Date(), -2))), trackDays: (S.prefs.trackDays || []).slice(-400), phasePlan: S.prefs.phasePlan || null, spiceMiss: S.prefs.spiceMiss || [], pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, beer: S.prefs.beer || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, mealPin: Object.fromEntries(Object.entries(S.prefs.mealPin || {}).filter(([k]) => k >= isoDate(addDays(new Date(), -2)))), mealPinOrig: S.prefs.mealPinOrig || {}, nut: S.prefs.nut || {}, kantine: (S.prefs.kantine || []).filter(k => k.d >= isoDate(addDays(new Date(), -3))), updatedAt: Date.now() };
     if (this.mode === 'db') this.write(this.base + '/prefs/main', d); else this.ls('prefs', d);
   },
   saveTrain() { if (this.mode === 'db') this.write(this.base + '/train/main', { ...S.train, updatedAt: Date.now() }); else this.ls('train', S.train); },
@@ -3914,7 +3918,7 @@ function renderHomeNeu(next) {
     const chip = next.buy ? `<span class="chip warn">${icon('storefront')}Kaufen</span>` : next.away ? `<span class="chip warn">${icon('package')}Mitnehmen</span>` : next.atWork ? `<span class="chip">${icon('briefcase')}Auf Arbeit</span>` : '';
     const acts = next.buy ? `<button class="btn ghost" data-act="tab" data-tab="plan">${icon('calendar-dots')}Im Plan ansehen</button>`
       : next.key === 'kantine' ? `<button class="btn" data-act="log-kantine" data-slot="${next.id}">Eintragen, was es gab</button><button class="btn ghost" data-act="eat" data-slot="${next.id}">Wie geplant</button>`
-      : `<button class="btn" data-act="eat" data-slot="${next.id}">${icon('check')}Gegessen</button><button class="btn ghost" data-act="tab" data-tab="plan">${next.meal.how ? 'Rezept' : 'Im Plan'}</button><button class="hn-adj" data-act="slot-edit" data-slot="${next.id}">${icon('pencil-simple')}Andere Menge gegessen?</button>`;
+      : `<button class="btn" data-act="eat" data-slot="${next.id}">${icon('check')}Gegessen</button><button class="btn ghost" data-act="tab" data-tab="plan">${next.meal.how ? 'Rezept' : 'Im Plan'}</button><button class="hn-adj" data-act="slot-edit" data-slot="${next.id}">${icon('pencil-simple')}Andere Menge gegessen?</button>${next.meal && !next.meal.planned ? `<button class="hn-adj" data-act="alt-open" data-slot="${next.id}">${icon('swap')}Lieber etwas anderes?</button>` : ''}`;
     nowHtml = `<article class="card hn-now" aria-label="Als Nächstes">
       <div class="hn-now-top"><span class="hn-lbl">Als Nächstes · ${esc(next.label)}</span>${chip}</div>
       <div class="hn-time"><b class="num">${next.time}</b><span>${esc(relTime(next.t - now))}</span></div>
@@ -4416,7 +4420,7 @@ function planDayList(p, R, isToday) {
       : s.buy ? `<button data-act="skip" data-slot="${s.id}">${icon('x')}Nichts gekauft</button>`
       : s.key === 'kantine' ? (kantineToday().length ? '' : `<button data-act="log-kantine" data-slot="${s.id}">${icon('storefront')}Eintragen, was es gab</button><button data-act="eat" data-slot="${s.id}">${icon('check')}Wie geplant</button>`)
       : S.slotEdit && S.slotEdit.id === s.id ? ''
-      : `<button data-act="eat" data-slot="${s.id}">${icon('check')}Gegessen</button>${canEdit ? `<button data-act="slot-edit" data-slot="${s.id}">${icon('pencil-simple')}Andere Menge</button>` : ''}<button data-act="skip" data-slot="${s.id}">${icon('x')}Auslassen</button>`;
+      : `<button data-act="eat" data-slot="${s.id}">${icon('check')}Gegessen</button>${canEdit ? `<button data-act="slot-edit" data-slot="${s.id}">${icon('pencil-simple')}Andere Menge</button>` : ''}${canEdit && !(s.meal && s.meal.planned) ? `<button data-act="alt-open" data-slot="${s.id}">${icon('swap')}Anderes Gericht</button>` : ''}<button data-act="skip" data-slot="${s.id}">${icon('x')}Auslassen</button>`;
     const mvAct = s.userMoved ? `<button data-act="meal-reset" data-date="${p.date}" data-slot="${s.id}">${icon('clock')}Zeit zurücksetzen</button>` : '';
     html += `<li class="tl-item ${state} ${isNext ? 'nx' : ''} ${state === 'open' ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${s.t}" data-slot="${s.id}"><span class="tl-time">${s.time}</span><span class="tl-dot"></span>
       <div class="tl-body"><details class="prow" data-row="${key}" ${open ? 'open' : ''}><summary>
@@ -4698,7 +4702,7 @@ const gymHint = p => {
   return parts.length ? `Startet 15 Minuten nach Feierabend${loopOf(p) ? ', diese Woche' : ''}: ${parts.join(' · ')}. An freien Tagen wie an einem normalen Arbeitstag.` : 'Kein Gym-Tag eingeplant.';
 };
 function exportCode() {
-  const d = { v: 1, profile: { ...S.profile, example: false }, prefs: { taste: S.prefs.taste, challenges: S.prefs.challenges || [], creaDays: S.prefs.creaDays || [], dishes: S.prefs.dishes || [], recent: S.prefs.recent || [], favs: S.prefs.favs || [], events: S.prefs.events || [], trackDays: S.prefs.trackDays || [], phasePlan: S.prefs.phasePlan || null, spiceMiss: S.prefs.spiceMiss || [], pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, beer: S.prefs.beer || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, mealPin: Object.fromEntries(Object.entries(S.prefs.mealPin || {}).filter(([k]) => k >= isoDate(addDays(new Date(), -2)))), nut: S.prefs.nut || {} }, weights: S.weights || [], train: S.train || emptyTrain(), today: { date: S.today, log: S.log } };
+  const d = { v: 1, profile: { ...S.profile, example: false }, prefs: { taste: S.prefs.taste, challenges: S.prefs.challenges || [], creaDays: S.prefs.creaDays || [], dishes: S.prefs.dishes || [], recent: S.prefs.recent || [], favs: S.prefs.favs || [], events: S.prefs.events || [], trackDays: S.prefs.trackDays || [], phasePlan: S.prefs.phasePlan || null, spiceMiss: S.prefs.spiceMiss || [], pantry: S.prefs.pantry || [], shopSnap: S.prefs.shopSnap || {}, beer: S.prefs.beer || {}, planFoods: S.prefs.planFoods || {}, planExtra: S.prefs.planExtra || {}, mealPin: Object.fromEntries(Object.entries(S.prefs.mealPin || {}).filter(([k]) => k >= isoDate(addDays(new Date(), -2)))), mealPinOrig: S.prefs.mealPinOrig || {}, nut: S.prefs.nut || {} }, weights: S.weights || [], train: S.train || emptyTrain(), today: { date: S.today, log: S.log } };
   return 'DELREY1:' + btoa(unescape(encodeURIComponent(JSON.stringify(d))));
 }
 function importCode(code) {
@@ -4708,7 +4712,7 @@ function importCode(code) {
   if (!d || !d.profile) throw new Error('leer');
   S.profile = { ...DEFAULT_PROFILE, ...d.profile, example: false };
   const pf = d.prefs || {};
-  S.prefs = { taste: { foods: {}, meals: {}, ...(pf.taste || {}) }, challenge: null, challenges: pf.challenges || [], swaps: {}, creaDays: pf.creaDays || [], dishes: pf.dishes || [], recent: pf.recent || [], favs: pf.favs || [], events: pf.events || [], trackDays: pf.trackDays || [], phasePlan: pf.phasePlan || null, spiceMiss: pf.spiceMiss || [], pantry: pf.pantry || [], beer: pf.beer || {}, planFoods: pf.planFoods || {}, planExtra: pf.planExtra || {}, mealPin: pf.mealPin || {}, shopSnap: pf.shopSnap || {}, nut: pf.nut || {}, kantine: pf.kantine || [] };
+  S.prefs = { taste: { foods: {}, meals: {}, ...(pf.taste || {}) }, challenge: null, challenges: pf.challenges || [], swaps: {}, creaDays: pf.creaDays || [], dishes: pf.dishes || [], recent: pf.recent || [], favs: pf.favs || [], events: pf.events || [], trackDays: pf.trackDays || [], phasePlan: pf.phasePlan || null, spiceMiss: pf.spiceMiss || [], pantry: pf.pantry || [], beer: pf.beer || {}, planFoods: pf.planFoods || {}, planExtra: pf.planExtra || {}, mealPin: pf.mealPin || {}, mealPinOrig: pf.mealPinOrig || {}, shopSnap: pf.shopSnap || {}, nut: pf.nut || {}, kantine: pf.kantine || [] };
   S.weights = (d.weights || []).filter(w => w && w.date && +w.kg > 0).sort((a, b) => a.date < b.date ? -1 : 1);
   if (d.today && d.today.date === S.today && d.today.log) S.log = { ...emptyLog(), ...d.today.log };
   if (d.train) { S.train = { ...emptyTrain(), ...d.train }; Store.saveTrain(); }
@@ -5237,6 +5241,8 @@ function renderSheet() {
       <p class="muted" style="margin:6px 0 0;font-size:13.5px">${v === 'no' || v === 'meh' ? esc(replacementText(f)) + '.' : 'Wie sehr magst du das?'}</p>
       <div class="choice">${TASTE_OPTS.map(([k, ic, lbl, sub]) => `<button data-act="rate" data-food="${f}" data-v="${k}" aria-pressed="${v === k}"><span class="ic">${icon(ic)}</span><span><b>${lbl}</b><small>${sub}</small></span></button>`).join('')}</div>
       ${sheetCtx.meal ? `<button class="taste-btn" style="margin-top:14px" data-act="taste-meal" data-meal="${sheetCtx.meal}">${icon('fork-knife')}Ganzes Gericht bewerten</button>` : ''}`;
+  } else if (sheetCtx.alt) {
+    $('#sheetBody').innerHTML = altSheetHtml(sheetCtx.alt);
   } else if (sheetCtx.drink) {
     if (!S.dr) return;
     $('#sheetBody').innerHTML = drinkSheetHtml();
@@ -7161,6 +7167,68 @@ const DRINK_MIX = [['1', 1, 'Pur'], ['2', 1 / 2, '1 : 1'], ['3', 1 / 3, '1 : 2']
 const DR_LAST = 'np:drinkLast';
 const drLast = () => { try { return JSON.parse(localStorage.getItem(DR_LAST) || '{}') || {}; } catch (e) { return {}; } };
 const mlLabel = ml => ml >= 1000 ? `${String(ml / 1000).replace('.', ',')} l` : `${ml} ml`;
+/* ================= Anderes Gericht =================
+   Magst du das geplante Gericht gerade nicht (z. B. weil du es erst hattest), wählst du ein anderes mit ähnlichen Nährwerten.
+   Der Plan rechnet die Mengen dafür passend zu deinen Zielen; Einkauf und Vorrat passen dann evtl. nicht mehr ganz. */
+const ALT_POOLS = {
+  main: ['main', 'dinner', 'lunch', 'nocook'],
+  bf: ['bf', 'nocookbf'],
+  snack: ['snack', 'snack2', 'late', 'carbs', 'pregym', 'prerun'],
+  work: ['work', 'workpre', 'carbswork'],
+};
+function altCands(sl) {
+  const pool = (sl.spec && sl.spec.pool) || '';
+  const grp = sl.atWork ? 'work' : sl.id === 'bf' || /bf/.test(pool) ? 'bf' : (sl.id === 'lunch' || sl.id === 'dinner' || ['main', 'dinner', 'lunch', 'nocook'].includes(pool)) ? 'main' : 'snack';
+  const keys = new Set(); for (const pk of ALT_POOLS[grp]) for (const k of (POOLS[pk] || [])) if (MEALS[k] && k !== 'kantine') keys.add(k);
+  return [...keys];
+}
+function altOptions(slotId) {
+  if (S.altCache && S.altCache.id === slotId) return S.altCache;
+  const sl = todayPlan && todayPlan.slots.find(x => x.id === slotId); if (!sl) return null;
+  const adj = todayRem && todayRem.open.find(o => o.id === slotId), cur = adj ? adj.tot : sl.tot;
+  const pr0 = planPr(), d = new Date(), gOn = S.profile.garmin === 'on';
+  const pinNow = (pr0.mealPin && pr0.mealPin[S.today]) || {};
+  const origKey = (S.prefs.mealPinOrig || {})[S.today + ':' + slotId] || null;
+  const out = [];
+  for (const k of altCands(sl)) {
+    if (k === sl.key || (sl.meal && sl.meal.orig === k)) continue;
+    const m = resolveMeal(k, pr0.taste, new Set()); if (!m) continue;   // nicht gemocht
+    try {
+      const pin = { ...(pr0.mealPin || {}), [S.today]: { ...pinNow, [slotId]: k } };
+      const p = planDay(d, { ...pr0, mealPin: pin }, S.log.dayType, gOn ? { burned: S.log.burned, burnedAt: S.log.burnedAt } : {});
+      const x = p.slots.find(y => y.id === slotId); if (!x || x.key === sl.key) continue;
+      const t = x.tot, dist = Math.abs(t.kcal - cur.kcal) / 60 + Math.abs(t.p - cur.p) / 8 + Math.abs(t.c - cur.c) / 15 + Math.abs(t.f - cur.f) / 6;
+      out.push({ key: k, n: x.meal.n, tot: t, items: x.items, dist, orig: k === origKey });
+    } catch (e) {}
+  }
+  out.sort((a, b) => (b.orig - a.orig) || a.dist - b.dist);
+  return (S.altCache = { id: slotId, cur, name: sl.meal.n, list: out.slice(0, 7), origKey });
+}
+function altSheetHtml(slotId) {
+  const o = altOptions(slotId);
+  if (!o) return `<span class="label">Anderes Gericht</span><h3 id="sheetTitle" style="margin-top:4px">Gerade nicht möglich</h3>`;
+  const mac = t => `${fmt(Math.round(t.kcal))} kcal · Eiweiß ${fmt(Math.round(t.p))} g · KH ${fmt(Math.round(t.c))} g · Fett ${fmt(Math.round(t.f))} g`;
+  const ings = it => it.filter(i => FOODS[i.food] && i.g > 0).sort((a, b) => b.g * FOODS[b.food].kcal - a.g * FOODS[a.food].kcal).slice(0, 3).map(i => `${fmt(i.g)} ${FOODS[i.food].unit === 'ml' ? 'ml' : 'g'} ${esc(FOODS[i.food].n)}`).join(' · ');
+  return `<span class="label">Anderes Gericht</span><h3 id="sheetTitle" style="margin-top:4px">Statt ${esc(o.name)}</h3>
+    <p class="muted" style="margin:6px 0 2px">Geplant: ${mac(o.cur)}. Die Mengen rechnet der Plan passend zu deinen Zielen. Einkauf und Vorrat passen dann evtl. nicht mehr ganz, schau, was du eingefroren hast.</p>
+    ${o.list.length ? `<ul class="alt-list">${o.list.map(x => `<li><button class="alt-it" data-act="alt-pick" data-key="${x.key}"><b>${esc(x.n)}</b>${x.orig ? ' <span class="chip">ursprünglich geplant</span>' : ''}<small>${mac(x.tot)}</small><small class="muted">${ings(x.items)}</small></button></li>`).join('')}</ul>` : '<p>Keine passenden Gerichte gefunden.</p>'}`;
+}
+function altPick(slotId, key) {
+  if (!slotId || !MEALS[key]) return;
+  const sl = todayPlan && todayPlan.slots.find(x => x.id === slotId);
+  const pin = JSON.parse(JSON.stringify(S.prefs.mealPin || {})), orig = { ...(S.prefs.mealPinOrig || {}) }, ok = S.today + ':' + slotId;
+  if (!orig[ok] && sl) orig[ok] = (sl.meal && sl.meal.orig) || sl.key;
+  if (orig[ok] === key) { if (pin[S.today]) { delete pin[S.today][slotId]; if (!Object.keys(pin[S.today]).length) delete pin[S.today]; } delete orig[ok]; }
+  else (pin[S.today] = pin[S.today] || {})[slotId] = key;
+  for (const k of Object.keys(orig)) if (k.slice(0, 10) < S.today) delete orig[k];
+  S.prefs = { ...S.prefs, mealPin: pin, mealPinOrig: orig };
+  Store.savePrefs(); S.altCache = null; shopCache = null;
+  try { computeToday(); } catch (e) {}
+  closeSheet();
+  const n = todayPlan && todayPlan.slots.find(x => x.id === slotId);
+  try { renderAll(false); } catch (e) {}
+  toast(`Getauscht: ${n ? n.meal.n : MEALS[key].n}`);
+}
 function drOpen(opener) {
   const L = drLast(), k = DRINKS[L.k] ? L.k : 'apfel';
   S.dr = { k, ml: (L.ml && L.k === k) ? L.ml : DRINKS[k][6], mix: (L.mix && L.k === k) ? L.mix : '1', time: toHHMM(nowMin()) };
@@ -7879,6 +7947,8 @@ document.addEventListener('click', e => {
     $('#seSum').innerHTML = slotEditSum(); return; }
   if (a === 'beer') { beerAdd(); return; }
   if (a === 'dr-open') { drOpen(b); return; }
+  if (a === 'alt-open') { S.altCache = null; openSheet({ alt: b.dataset.slot }, b); return; }
+  if (a === 'alt-pick') { altPick(sheetCtx && sheetCtx.alt, b.dataset.key); return; }
   if (a === 'dr-pick') { drPick(b.dataset.k); return; }
   if (a === 'dr-ml') { if (S.dr) { S.dr.ml = +b.dataset.ml; renderSheet(); } return; }
   if (a === 'dr-step') { if (S.dr) { S.dr.ml = Math.max(0, Math.round((S.dr.ml + 50 * (+b.dataset.d)) / 50) * 50); renderSheet(); } return; }
