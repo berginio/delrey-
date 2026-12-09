@@ -6075,7 +6075,7 @@ function movePill(idx) {
 /* ================= Sicherung ================= */
 /* Alle Daten dieses Handys (alles unter np:), ohne die GitHub-Tokens. Ist GitHub verbunden (Ziffernblatt oder nur
    für die Sicherung), landet einmal am Tag eine Kopie im geheimen Gist. Sonst als Datei, an die Home erinnert. */
-const BK_FILE = 'delrey-backup.json', BK_SKIP = ['np:watch', 'np:bkgh', 'np:bk'];
+const BK_FILE = 'delrey-backup.json', BK_SKIP = ['np:watch', 'np:bkgh', 'np:bk', 'np:sync'];
 const gistRaw = (owner, id, file) => `https://gist.githubusercontent.com/${owner}/${id}/raw/${file}`;
 const Backup = {
   info() { try { return JSON.parse(localStorage.getItem('np:bk') || 'null') || {}; } catch (e) { return {}; } },
@@ -6114,6 +6114,15 @@ const Backup = {
   },
   auto() { const g = this.gh(), i = this.info(); if (g && this.can() && this.hasData() && Date.now() - (i.ghAt || 0) > 20 * 36e5) return this.toGist(); },
   async connect(token) {
+    let found = null;
+    try {
+      const list = await Watch.api('GET', '/gists?per_page=100&t=' + Date.now(), undefined, token), rank = x => x.files[SYNC_FILE] ? 3 : x.files[WATCH_FILE] ? 2 : x.files[BK_FILE] ? 1 : 0;
+      found = list.filter(x => x.files && rank(x)).sort((a, b) => rank(b) - rank(a) || String(b.updated_at || '').localeCompare(String(a.updated_at || '')))[0] || null;
+    } catch (e) {}
+    if (found) {
+      localStorage.setItem('np:bkgh', JSON.stringify({ token, id: found.id, url: gistRaw(found.owner && found.owner.login, found.id, BK_FILE) }));
+      this.note({ ghAt: Date.now(), ghErr: '' }); await Sync.run(); return;
+    }
     const g = await Watch.api('POST', '/gists', { description: 'DEL REY Sicherung (wird von der App geschrieben)', public: false, files: { [BK_FILE]: { content: this.dump() } } }, token);
     localStorage.setItem('np:bkgh', JSON.stringify({ token, id: g.id, url: gistRaw(g.owner && g.owner.login, g.id, BK_FILE) }));
     this.note({ ghAt: Date.now(), ghErr: '' });
@@ -6141,6 +6150,92 @@ const Backup = {
     return ok;
   }
 };
+/* ================= Abgleich zwischen Geräten ================= */
+/* Handy und Mac teilen sich eine Datei im geheimen Gist (derselbe GitHub-Token wie Uhr/Sicherung).
+   Pro Eintrag (Tag, Profil, Ziele …) gewinnt die Seite, die ihn seit dem letzten Abgleich geändert hat;
+   haben beide ihn geändert, die neuere Änderung. Erledigte Chat-Einträge werden zusammengeführt, damit
+   nichts doppelt eingetragen wird. Gerätesachen (Tokens, offene Tabs, Gym-Entwurf) bleiben auf dem Gerät. */
+const SYNC_FILE = 'delrey-sync.json';
+const SYNC_KEY = k => /^np:(profile|prefs|weights|train|shop|day:\d{4}-\d{2}-\d{2}|inboxDone|inboxRetro|wzrecent|drinkLast|rank)$/.test(k);
+const SYNC_UNION = { 'np:inboxDone': 250, 'np:inboxRetro': 300 };
+const syncHash = v => { if (v == null) return ''; let h = 0x811c9dc5; for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + '.' + v.length; };
+const Sync = {
+  busy: false,
+  st() { try { return JSON.parse(localStorage.getItem('np:sync') || 'null') || {}; } catch (e) { return {}; } },
+  save(v) { try { localStorage.setItem('np:sync', JSON.stringify(v)); } catch (e) {} },
+  on() { return Backup.can() && !!Backup.gh() && !this.st().off; },
+  local() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && SYNC_KEY(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; },
+  // merkt sich, seit wann ein Eintrag hier geändert ist (für den seltenen Fall, dass beide Geräte ihn ändern)
+  scan() {
+    const st = this.st(); if (!st.base) return;
+    const L = this.local(), lc = st.lc || {}, now = Date.now(); let ch = false;
+    for (const k of new Set([...Object.keys(L), ...Object.keys(st.base)])) if (syncHash(L[k]) !== (st.base[k] || '') && !lc[k]) { lc[k] = now; ch = true; }
+    if (ch) this.save({ ...st, lc });
+  },
+  async gid(g) {
+    const st = this.st(); if (st.id) return st.id;
+    let id = g.id;
+    try {
+      const list = await Watch.api('GET', '/gists?per_page=100&t=' + Date.now(), undefined, g.token);
+      const hit = list.filter(x => x.files && x.files[SYNC_FILE]).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')))[0];
+      if (hit) id = hit.id;
+    } catch (e) {}
+    this.save({ ...this.st(), id }); return id;
+  },
+  async run() {
+    if (this.busy || !this.on() || (typeof sheetCtx !== 'undefined' && sheetCtx)) return false;
+    this.busy = true;
+    try {
+      const g = Backup.gh(), id = await this.gid(g);
+      const gist = await Watch.api('GET', '/gists/' + id + '?t=' + Date.now(), undefined, g.token);
+      const f = gist.files && gist.files[SYNC_FILE];
+      let R = null;
+      if (f) { let txt = f.content; if (f.truncated || !txt) txt = await (await fetch(f.raw_url, { cache: 'no-store' })).text(); try { R = JSON.parse(txt); } catch (e) { R = null; } }
+      if (R && (R.app !== 'DEL REY' || !R.data)) R = null;
+      if (typeof sheetCtx !== 'undefined' && sheetCtx) return false;
+      const st = this.st(), first = !st.base, base = st.base || {}, lc = st.lc || {}, now = Date.now();
+      const L = this.local(), RD = R ? R.data : {}, mt = { ...(R && R.mt || {}) }, out = {}, nb = {};
+      let gotNew = false, push = !R;
+      for (const k of new Set([...Object.keys(L), ...Object.keys(RD), ...Object.keys(base)])) {
+        if (!SYNC_KEY(k)) continue;
+        const l = L[k], r = RD[k], hl = syncHash(l), hr = syncHash(r);
+        let v;
+        if (SYNC_UNION[k]) {
+          let a = [], b = []; try { a = JSON.parse(r || '[]'); } catch (e) {} try { b = JSON.parse(l || '[]'); } catch (e) {}
+          v = JSON.stringify([...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])])].slice(-SYNC_UNION[k]));
+          if (v === l) v = l; else if (v === r) v = r;
+        }
+        else if (hl === hr || !R) v = l;
+        else if (first) v = r !== undefined ? r : l;          // neues Gerät: übernimmt den Stand der anderen
+        else if (hl === (base[k] || '')) v = r;                // nur das andere Gerät hat geändert
+        else if (hr === (base[k] || '')) v = l;                // nur hier geändert
+        else v = (lc[k] || now) >= (mt[k] || 0) ? l : r;       // beide: die neuere Änderung
+        if (v !== l) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} gotNew = true; }
+        if (v !== r) { push = true; if (v === l) mt[k] = lc[k] || now; }
+        if (v != null) { out[k] = v; nb[k] = syncHash(v); }
+      }
+      if (push) await Watch.api('PATCH', '/gists/' + id, { files: { [SYNC_FILE]: { content: JSON.stringify({ app: 'DEL REY', v: 1, at: new Date().toISOString(), data: out, mt }) } } }, g.token);
+      const cur = this.st();
+      this.save({ ...cur, id, base: nb, lc: {}, at: Date.now(), err: '' });
+      if (first && !cur.at) Backup.note({ ghAt: Date.now() });
+      if (gotNew) { Store.loadLocal(); try { computeToday(); renderAll(false); } catch (e) {} toast('Mit deinem anderen Gerät abgeglichen'); }
+      return true;
+    } catch (e) {
+      this.save({ ...this.st(), err: Watch.err(e) }); return false;
+    } finally { this.busy = false; if (S.tab === 'ziele') { try { renderBackup(); } catch (e) {} } }
+  },
+  // die anderen Prüfungen (Chat-Einträge) laufen erst nach dem Abgleich, damit nichts doppelt kommt
+  then(fn) { return (this.on() ? this.run() : Promise.resolve()).catch(() => {}).then(fn); }
+};
+// jede Änderung hier merkt sich ihre Uhrzeit und wird ein paar Sekunden später rübergeschickt
+(() => {
+  const set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
+  const touch = (st, k) => { if (st !== localStorage || Sync.busy || !SYNC_KEY(k)) return; try { const y = Sync.st(); if (!y.base) return; y.lc = { ...(y.lc || {}), [k]: Date.now() }; set.call(localStorage, 'np:sync', JSON.stringify(y)); } catch (e) {} clearTimeout(Sync._t); Sync._t = setTimeout(() => Sync.run(), 4000); };
+  Storage.prototype.setItem = function (k, v) { const r = set.call(this, k, v); touch(this, k); return r; };
+  Storage.prototype.removeItem = function (k) { const r = del.call(this, k); touch(this, k); return r; };
+})();
+setInterval(() => { if (!document.hidden && Sync.on()) { Sync.scan(); Sync.run(); } }, 45000);
+document.addEventListener('visibilitychange', () => { if (document.hidden && Sync.on()) { Sync.scan(); Sync.run(); } });
 /* Datei weitergeben: auf dem iPhone über das Teilen-Menü (In Dateien sichern), sonst als Download */
 async function saveFile(txt, name, type, title) {
   let file = null; try { file = new File([txt], name, { type }); } catch (e) {}
@@ -6164,6 +6259,13 @@ function transferHtml() {
     <div class="field"><label for="f-imp">Code einfügen</label><textarea id="f-imp" rows="3" autocomplete="off" spellcheck="false" placeholder="DELREY1:…" style="width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:var(--r-input);padding:9px 10px;font:inherit;font-size:13px;resize:vertical"></textarea></div>
     <div class="row" style="margin:0"><button class="btn ghost sm" data-act="data-import">${S.impAsk ? 'Wirklich übernehmen? Überschreibt die Daten hier' : 'Importieren'}</button></div>`;
 }
+function syncHtml(g) {
+  const y = Sync.st();
+  if (!g) return `<div class="sub-h" style="margin-top:10px">Handy und Mac abgleichen</div><p class="fhint" style="margin:0">Mit dem GitHub-Token oben gleichen sich alle deine Geräte automatisch ab. Auf jedem Gerät denselben Token einfügen.</p>`;
+  return `<div class="sub-h" style="margin-top:10px">Handy und Mac abgleichen</div>
+    <div class="bk-st ${y.off || y.err ? 'warn' : 'ok'}">${icon(y.off ? 'x' : y.err ? 'warning-circle' : 'arrow-clockwise')}<div><b>${y.off ? 'Abgleich ist aus' : y.err ? 'Abgleich hat nicht geklappt' : 'Automatischer Abgleich ist an'}</b><small>${y.off ? 'Dieses Gerät gleicht nichts mehr ab.' : y.err ? esc(y.err) : `Alle Geräte mit deinem Token haben denselben Stand. Zuletzt ${bkWhen(y.at)}.`}</small></div></div>
+    <div class="row" style="margin:0">${y.off ? `<button class="btn ghost sm" data-act="sync-on">${icon('arrow-clockwise')}Wieder einschalten</button>` : `<button class="btn ghost sm" data-act="sync-now" ${Sync.busy ? 'disabled' : ''}>${icon('arrow-clockwise')}Jetzt abgleichen</button><button class="btn ghost sm" data-act="sync-off">Ausschalten</button>`}</div>`;
+}
 function renderBackup() {
   const el = $('#zBackup'); if (!el) return;
   if (!Backup.can()) { el.innerHTML = `<p class="fhint" style="margin:0">In Claude speichert die App deine Daten in deinem Claude-Konto. Für die Vollbild-App auf dem Handy nimmst du sie mit einem Code mit.</p>${transferHtml()}`; return; }
@@ -6181,6 +6283,7 @@ function renderBackup() {
     <div class="field"><label for="f-bktok">GitHub-Token</label><input id="f-bktok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…"></div>
     <div class="row" style="margin:0"><button class="btn ghost sm" data-act="bk-connect" ${S.bkBusy ? 'disabled' : ''}>${icon('cloud-check')}${S.bkBusy ? 'Verbinde …' : 'Automatisch sichern'}</button></div>`
     : g.watch ? `<p class="fhint" style="margin:0">Nutzt denselben geheimen Gist wie dein Ziffernblatt.</p>` : ''}
+    ${syncHtml(g)}
     <div class="sub-h" style="margin-top:10px">Wiederherstellen</div>
     <p class="fhint" style="margin:0">Holt eine Sicherung zurück, zum Beispiel auf einem neuen Handy.${g ? '' : ' Für GitHub zuerst oben den Token einfügen.'}</p>
     ${S.bkMsg ? `<p class="fhint" role="alert" style="margin:0;color:var(--bad)">${esc(S.bkMsg)}</p>` : ''}
@@ -8354,6 +8457,9 @@ document.addEventListener('click', e => {
     S.bkPending = null; toast('Wiederhergestellt, die App lädt neu');
     setTimeout(() => location.reload(), 700); return;
   }
+  if (a === 'sync-now') { Sync.scan(); Sync.run().then(ok => { toast(ok ? 'Abgeglichen' : 'Abgleich hat nicht geklappt'); renderBackup(); }); renderBackup(); return; }
+  if (a === 'sync-off') { Sync.save({ ...Sync.st(), off: true }); renderBackup(); return; }
+  if (a === 'sync-on') { const y = Sync.st(); delete y.off; Sync.save(y); Sync.run().then(() => renderBackup()); return; }
   if (a === 'bk-cancel') { S.bkPending = null; S.bkMsg = ''; renderBackup(); return; }
   if (a === 'chat-paste') { chatPaste(); return; }
   if (a === 'chat-apply') {
@@ -10347,7 +10453,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && e.target.id === 'se-q') { const f = $('#seHits [data-act="se-pick"]'); if (f) { e.preventDefault(); f.click(); } return; }
   if (e.key === 'Enter' && e.target && e.target.id === 'wzSearch') { const f = $('#wzCard .tr-row, #wzCard .wz-rec .pchip'); if (f) { e.preventDefault(); f.click(); } }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); Backup.auto(); Cal.push(); inboxCheck(true); watchBurnCheck(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); Cal.push(); Sync.then(() => { inboxCheck(true); Backup.auto(); }); watchBurnCheck(); } });
 document.addEventListener('change', async e => {
   if (!e.target || e.target.id !== 'bkFile') return;
   const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -10355,7 +10461,7 @@ document.addEventListener('change', async e => {
   renderBackup();
 });
 Store.init().then(() => {
-  setTimeout(() => { try { shopSnapSync(); } catch (e) {} try { computeToday(); pantrySync(); renderAll(false); } catch (e) {} inboxCheck(true); watchBurnCheck(); }, 1500);
+  setTimeout(() => { try { shopSnapSync(); } catch (e) {} try { computeToday(); pantrySync(); renderAll(false); } catch (e) {} Sync.then(() => inboxCheck(true)); watchBurnCheck(); }, 1500);
   if (!Backup.can()) return;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   setTimeout(() => { Backup.auto(); Cal.push(); }, 2500);
@@ -10452,7 +10558,7 @@ function mealMoveSet(iso, slot, hhmm) {
   document.addEventListener('touchcancel', () => { if (D && !D.on) reset(); else if (D) end(); });
   document.addEventListener('contextmenu', e => { if (D) e.preventDefault(); });
 })();
-if (/[?&]dbg\b/.test(location.search)) window.__np = { get S() { return S; }, get plan() { return todayPlan; }, get rem() { return todayRem; }, calcTargets, MEALS, FOODS, mealNameOf, rankBadge, RANKS, planDay, planPr, shoppingCycle, addDays, isoDate, computeToday, shopSnapSync, rankCompute, shopAskList, availOn, voiceParse, voiceHandle, Voice, ASR, vMatches, vNear, vSplitWord, vPrompt, vLex, Watch, watchBurnCheck, balanceItems, inboxCheck, planRemaining };
+if (/[?&]dbg\b/.test(location.search)) window.__np = { get S() { return S; }, get plan() { return todayPlan; }, get rem() { return todayRem; }, calcTargets, MEALS, FOODS, mealNameOf, rankBadge, RANKS, planDay, planPr, shoppingCycle, addDays, isoDate, computeToday, shopSnapSync, rankCompute, shopAskList, availOn, voiceParse, voiceHandle, Voice, ASR, vMatches, vNear, vSplitWord, vPrompt, vLex, Watch, watchBurnCheck, balanceItems, inboxCheck, planRemaining, Sync, Backup };
 })();
 </script>
 
