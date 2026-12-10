@@ -281,6 +281,17 @@
     "from": "2027-05-21",
     "to": "2027-03-20"
    }
+  },
+  {
+   "id": "2026-12-10-erdbeerknoedel",
+   "d": "2026-12-10",
+   "code": "DR+ Erdbeerknödel (4 Stk.) mit Butterbröseln und Staubzucker | 830 kcal | E 24 | KH 118 | F 29 | 10:30"
+  },
+  {
+   "id": "2026-12-10-briespitzen",
+   "d": "2026-12-10",
+   "extra": true,
+   "code": "DR+ Gebackene Briespitzen (5 Stk.) mit Preiselbeeren | 575 kcal | E 22 | KH 34 | F 39 | 10:30"
   }
  ]
 }
