@@ -3649,12 +3649,12 @@ function gapSnack(plan, rem) {
   if (!plan || plan.date !== S.today || plan.slots.some(x => x.id === 'gapx')) return false;
   const meals = (S.log && S.log.meals) || {}, had = !!meals.gapx;
   if (!had && !(rem && rem.gap && rem.gap.kcal > 100)) return false;   // Kalorien haben Vorrang: schon ab 100 fehlenden kcal
-  const now = nowMin(), fut = plan.slots.filter(x => x.t > now).sort((a, b) => a.t - b.t);
+  const now = nowMin(), fut = plan.slots.filter(x => x.t > now && !meals[x.id]).sort((a, b) => a.t - b.t);   // ausgelassene zählen nicht
   let t = null;
   // in die größte Lücke zwischen jetzt und den nächsten Mahlzeiten, sonst eine Stunde nach der letzten
   let prev = now + 30, best = 0;
   for (const x of fut) { const g = x.t - prev; if (g >= 120 && g > best) { best = g; t = Math.round((prev + x.t) / 2 / 15) * 15; } prev = x.t; }
-  if (t == null) t = Math.round(Math.max(now + 45, (plan.slots.length ? Math.max(...plan.slots.map(x => x.t)) : now) + 60) / 15) * 15;
+  if (t == null) t = Math.round(Math.max(now + 45, fut.length ? Math.max(...fut.map(x => x.t)) + 60 : now) / 15) * 15;
   if (had && meals.gapx.at) t = toMin(meals.gapx.at);
   if (t > 22 * 60 + 30 && !had) return false;
   t = Math.min(t, 23 * 60);
@@ -6496,6 +6496,20 @@ async function inboxCheck(force) {
     if (hit) { S.prefs = { ...S.prefs, challenges: list }; Store.savePrefs(); try { renderChallenge(true); renderAccSummaries(); renderAll(false); } catch (e) {} toast('Challenge-Datum von Claude geändert'); }
     done = done.concat(cdIt.map(it => it.id));
     try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
+  }
+  // Geplante Mahlzeit von heute auslassen ("skip": { names: ["topfen"] } oder { last: true } für die letzte noch offene)
+  const skIt = items.filter(it => it && it.id && it.skip && !done.includes(it.id) && dOf(it) === S.today);
+  if (skIt.length && todayPlan) {
+    const nm = v => normQ(v || '').replace(/[^a-z0-9]/g, ''), meals = S.log.meals || {}, ids = [];
+    const openSl = todayPlan.slots.filter(s => s.meal && s.id !== 'gapx' && !meals[s.id] && !ids.includes(s.id));
+    for (const it of skIt) {
+      if (it.skip.last) { const sl = openSl.filter(s => !ids.includes(s.id)).sort((a, b) => b.t - a.t)[0]; if (sl) ids.push(sl.id); }
+      for (const name of (it.skip.names || [])) { const q = nm(name); const sl = openSl.find(s => !ids.includes(s.id) && (nm(s.key).includes(q) || nm(s.meal.n).includes(q))); if (sl) ids.push(sl.id); }
+    }
+    if (ids.length) mutateLog(l => { l.meals = l.meals || {}; for (const id of ids) l.meals[id] = { state: 'skipped' }; }, ids.length === 1 ? 'Mahlzeit von Claude ausgelassen, Rest neu berechnet' : 'Mahlzeiten von Claude ausgelassen');
+    done = done.concat(skIt.map(it => it.id));
+    try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
+    try { computeToday(); renderAll(false); } catch (e) {}
   }
   // Geplante Mahlzeiten von heute abhaken ("tick": { names: ["geschnetzeltes", "isoclear"], undo: ["inbox-id", …] }); undo nimmt Einträge von Claude zurück, die stattdessen dazugerechnet wurden
   const tkIt = items.filter(it => it && it.id && it.tick && !done.includes(it.id) && dOf(it) === S.today);
