@@ -3648,7 +3648,7 @@ function computeToday() {
 function gapSnack(plan, rem) {
   if (!plan || plan.date !== S.today || plan.slots.some(x => x.id === 'gapx')) return false;
   const meals = (S.log && S.log.meals) || {}, had = !!meals.gapx;
-  if (!had && !(rem && rem.gap && rem.gap.kcal > 200)) return false;
+  if (!had && !(rem && rem.gap && rem.gap.kcal > 100)) return false;   // Kalorien haben Vorrang: schon ab 100 fehlenden kcal
   const now = nowMin(), fut = plan.slots.filter(x => x.t > now).sort((a, b) => a.t - b.t);
   let t = null;
   // in die größte Lücke zwischen jetzt und den nächsten Mahlzeiten, sonst eine Stunde nach der letzten
@@ -3950,7 +3950,7 @@ function renderHomeNeu(next) {
   const keys = Object.keys(open), kOpen = gap.kcal > 150, over = gap.kcal < -150, gexp = S.homeOpen === 'gap', mexp = !!S.hnMore;
   const MN = { p: 'Eiweiß', c: 'KH', f: 'Fett' }, car = icon('caret-down', (gexp ? '' : 'rot ') + 'hn-car');
   const gapHtml = keys.length || kOpen
-    ? `<button class="hn-gap" data-act="home-open" data-k="gap" aria-expanded="${gexp}" aria-controls="gapCard">${icon('lightning')}<span>${planLeft ? 'Trotz Plan fehlen' : 'Es fehlen noch'} ${keys.length ? keys.slice(0, 2).map(m => `<b>${fmt(open[m])}\u00a0g\u00a0${MN[m]}</b>`).join(' · ') : `<b>${fmt(gap.kcal)}\u00a0kcal</b>`}</span>${car}</button>`
+    ? `<button class="hn-gap" data-act="home-open" data-k="gap" aria-expanded="${gexp}" aria-controls="gapCard">${icon('lightning')}<span>${planLeft ? 'Trotz Plan fehlen' : 'Es fehlen noch'} ${kOpen ? `<b>${fmt(gap.kcal)}\u00a0kcal</b>${keys.length ? ` · ${fmt(open[keys.includes('c') ? 'c' : keys[0]])}\u00a0g\u00a0${MN[keys.includes('c') ? 'c' : keys[0]]}` : ''}` : keys.slice(0, 2).map(m => `<b>${fmt(open[m])}\u00a0g\u00a0${MN[m]}</b>`).join(' · ')}</span>${car}</button>`
     : over ? `<button class="hn-gap" data-act="home-open" data-k="gap" aria-expanded="${gexp}" aria-controls="gapCard">${icon('info')}<span>Etwa <b>${fmt(-gap.kcal)} kcal</b> über dem Ziel</span>${car}</button>`
     : `<p class="hn-gap ok">${icon('check')}<span>${planLeft ? 'Dein Plan deckt den Rest des Tages' : 'Alle Ziele für heute erreicht'}</span></p>`;
   setAnimated($('#hnFoot'), gapHtml + `<button class="hn-more" data-act="hn-more" aria-expanded="${mexp}" aria-controls="hnMore">Details${icon('caret-down')}</button>`);
@@ -9288,12 +9288,15 @@ function fillOptions(m, G, gap, n = 2) {
   const tol = { p: 8, c: 15, f: 5 };
   const capped = new Set(Object.keys(FOOD_CAP).filter(f => todayFoodCount(f) >= FOOD_CAP[f]));
   const ok = id => INGS[id] && tasteOf(S.prefs.taste, id) !== 'no' && !capped.has(id);
-  const grams = (id, step, min, max, need) => Math.max(min, Math.min(max, Math.round(need / (INGS[id][m] / 100) / step) * step));
+  // Menge nach dem Nährwert, aber nicht mehr als die offenen Kalorien hergeben (Kalorien haben Vorrang)
+  const kMax = Math.max(0, gap.kcal) + 25;
+  const grams = (id, step, min, max, need) => { let g = Math.round(need / (INGS[id][m] / 100) / step) * step; if (gap.kcal > 0 && INGS[id].kcal) g = Math.min(g, Math.floor(kMax / (INGS[id].kcal / 100) / step) * step); return Math.max(min, Math.min(max, g)); };
   const evalOpt = o => {
     const t = o.parts.reduce((a, [id, g]) => add(a, ingMac(INGS[id], g)), Z()); o.tot = t;
     let sc = Math.abs(G - t[m]) / G * 100;
     for (const x of ['p', 'c', 'f']) if (x !== m) { const over = t[x] - Math.max(0, gap[x]) - tol[x]; if (over > 0) sc += over * (x === 'f' ? 3 : 1.5); }
-    const ko = t.kcal - Math.max(0, gap.kcal) - 100; if (ko > 0) sc += ko / 8;
+    const ko = t.kcal - Math.max(0, gap.kcal) - 30; if (ko > 0) sc += ko / 3;
+    if (gap.kcal > 100) sc += Math.abs(t.kcal - gap.kcal) / 12;   // möglichst genau die offenen Kalorien
     sc += Math.max(0, t.kcal - t[m] * MAC[m][2]) / 20;
     o.score = sc; return o;
   };
@@ -9348,11 +9351,14 @@ function renderGap(R, T) {
     const order = ['p', 'f', 'c'].filter(m => open[m]);
     let notes = '';
     const sugs = order.map(m => {
-      const G = Math.min(open[m], budget / MAC[m][2] + (m === 'p' ? 10 : 0));
+      const kHead = kOpen && order.indexOf(m) === order.length - 1;
+      // Kalorien haben Vorrang: beim letzten Nährwert so viel, dass die offenen Kalorien gedeckt sind
+      const G = kHead ? Math.max(Math.min(open[m], budget / MAC[m][2]), budget * 0.8 / MAC[m][2]) : Math.min(open[m], budget / MAC[m][2] + (m === 'p' ? 10 : 0));
       if (G < GAP_MIN[m]) { notes += `<p class="gnote">${icon('warning-circle')}<span>${used ? `Mit dem ${used} sind deine Kalorien für heute aufgebraucht.` : `Deine Kalorien sind ${budget ? 'fast' : 'schon'} aufgebraucht.`} ${MAC[m][0]} heute lieber nicht mehr nachholen, morgen normal weiter.</span></p>`; return ''; }
       const opts = fillOptions(m, G, { ...gap, kcal: budget }, order.length === 1 ? 3 : 2); if (!opts.length) return '';
+      const kLeft = budget;
       budget = Math.max(0, budget - opts[0].tot.kcal); used = MAC[m][0];
-      return `<div class="gsug"><p class="gsug-h">Für <b>${fmt(open[m])} g ${MAC[m][0]}</b>${G < open[m] - 2 ? ` (passend zu deinen Kalorien etwa ${fmt(G)} g)` : ''}</p><ul class="gopts">${opts.map(o => {
+      return `<div class="gsug"><p class="gsug-h">${kHead ? `Für <b>${fmt(kLeft)} kcal</b>, dabei ${fmt(open[m])} g ${MAC[m][0]}` : `Für <b>${fmt(open[m])} g ${MAC[m][0]}</b>${G < open[m] - 2 ? ` (passend zu deinen Kalorien etwa ${fmt(G)} g)` : ''}`}</p><ul class="gopts">${opts.map(o => {
         const i = S.gapOpts.push(o) - 1;
         return `<li><span><b>${esc(o.name)}</b><small>${fmt(o.tot.kcal)} kcal · ${fmt(o.tot[m])} g ${MAC[m][0]}${['p', 'c', 'f'].filter(x => x !== m && o.tot[x] >= 3).map(x => ` · ${fmt(o.tot[x])} g ${x === 'p' ? 'Eiweiß' : x === 'c' ? 'KH' : 'Fett'}`).join('')}</small></span><button class="btn soft" data-act="gap-eat" data-i="${i}" aria-label="${esc(o.name)} eintragen">${icon('plus')}Essen</button></li>`;
       }).join('')}</ul></div>`;
