@@ -4425,7 +4425,7 @@ function planNotes(p, R) {
   return notes.join('');
 }
 /* Fotos der Gerichte (einheitlich: weißer Teller auf dunklem Schiefer) */
-const MEAL_IMGS = new Set(['chickenbox', 'burgerbowl', 'curry', 'bolognese', 'turkeywrap', 'steak', 'gnocchi', 'couscous', 'turkeyrice', 'salmon', 'friedrice', 'geschnetzeltes', 'wraps', 'tunabowl', 'pasta', 'chili', 'ofen', 'porridge', 'eggbread', 'pancakes', 'muesli', 'rollbf']);
+const MEAL_IMGS = new Set(['chickenbox', 'burgerbowl', 'curry', 'bolognese', 'turkeywrap', 'steak', 'gnocchi', 'couscous', 'turkeyrice', 'salmon', 'friedrice', 'geschnetzeltes', 'wraps', 'tunabowl', 'pasta', 'chili', 'ofen', 'porridge', 'eggbread', 'pancakes', 'muesli', 'rollbf', 'skyrbowl', 'skyrbig', 'skyrlate', 'topfen', 'cottagelate', 'overnight', 'shake', 'wheyshake', 'isoshake', 'cottagebread', 'lachsbrot', 'jause', 'coldwrap', 'gapsnack', 'breadhoney', 'breadapple', 'isoapple', 'isobanana', 'prerice', 'prerun', 'kantine']);
 const mealImg = k => k && MEAL_IMGS.has(k) ? `img/meals/${k}.jpg` : null;
 function planDayList(p, R, isToday) {
   const meals = isToday ? (S.log.meals || {}) : {}, now = nowMin(), pr = S.profile;
@@ -4491,7 +4491,7 @@ function planDayList(p, R, isToday) {
       : S.slotEdit && S.slotEdit.id === s.id ? ''
       : `<button data-act="eat" data-slot="${s.id}">${icon('check')}Gegessen</button>${canEdit ? `<button data-act="slot-edit" data-slot="${s.id}">${icon('pencil-simple')}Andere Menge</button>` : ''}${canEdit && !(s.meal && s.meal.planned) ? `<button data-act="alt-open" data-slot="${s.id}">${icon('swap')}Anderes Gericht</button>` : ''}<button data-act="skip" data-slot="${s.id}">${icon('x')}Auslassen</button>`;
     const mvAct = s.userMoved ? `<button data-act="meal-reset" data-date="${p.date}" data-slot="${s.id}">${icon('clock')}Zeit zurücksetzen</button>` : '';
-    const img = !dish && !s.buy ? mealImg(st && st.state === 'eaten' && st.key ? st.key : s.key) : null;
+    const img = s.buy ? null : dish ? 'img/meals/plate.jpg' : mealImg(st && st.state === 'eaten' && st.key ? st.key : s.key) || 'img/meals/plate.jpg';
     const thumb = img ? `<img class="tl-img" src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="tl-ic">${icon(dish ? 'fork-knife' : s.buy ? 'storefront' : s.key === 'kantine' ? 'briefcase' : (s.meal.icon || 'fork-knife'))}</span>`;
     const macs = state === 'skipped' ? `<span class="tl-kcal">ausgelassen</span>`
       : `<span class="tl-kcal"><b>${fmt(tot.kcal)}</b> kcal${icon('caret-down', 'pcar')}</span><span class="tl-mac"><span><b>${fmt(tot.p)}</b>Eiweiß</span><span><b>${fmt(tot.c)}</b>KH</span><span><b>${fmt(tot.f)}</b>Fett</span></span>`;
