@@ -292,6 +292,22 @@
    "d": "2026-12-10",
    "extra": true,
    "code": "DR+ Gebackene Briespitzen (5 Stk.) mit Preiselbeeren | 575 kcal | E 22 | KH 34 | F 39 | 10:30"
+  },
+  {
+   "id": "2026-12-10-tick-breadapple-toast",
+   "d": "2026-12-10!tick",
+   "tick": {
+    "names": [
+     "breadapple"
+    ],
+    "swap": {
+     "bread": "wholetoast"
+    },
+    "set": {
+     "wholetoast": 140,
+     "apple": 0
+    }
+   }
   }
  ]
 }

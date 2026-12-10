@@ -6512,14 +6512,23 @@ async function inboxCheck(force) {
       if (back.length) { const all = JSON.parse(JSON.stringify(S.profile.mealMove || {})), d = all[S.today] || {}; for (const k of back) delete d[k]; if (Object.keys(d).length) all[S.today] = d; else delete all[S.today]; S.profile = { ...S.profile, mealMove: all }; Store.saveProfileSoon(); }
       try { computeToday(); } catch (e) {}
     }
-    const meals = S.log.meals || {}, ids = [];
+    const meals = S.log.meals || {}, ids = [], how = {};
     for (const it of tkIt) for (const name of (it.tick.names || [])) {
       const q = nm(name);
       const sl = todayPlan.slots.find(s => !ids.includes(s.id) && !(meals[s.id] && meals[s.id].state === 'eaten') && s.meal &&
         (nm(s.key).includes(q) || nm(s.meal.n).includes(q) || (s.items || []).some(i => nm((FOODS[i.food] || {}).n).includes(q))));
-      if (sl) ids.push(sl.id);
+      if (sl) { ids.push(sl.id); how[sl.id] = it.tick; }
     }
-    const snaps = ids.map(id => [id, snapshotSlot(id), todayPlan.slots.find(s => s.id === id).time]);
+    // beim Abhaken anpassen: "swap": { bread: "wholetoast" } tauscht eine Zutat, "set": { wholetoast: 140, apple: 0 } setzt Gramm (0 = weggelassen)
+    const tweak = (snap, t) => {
+      if (!t || (!t.swap && !t.set)) return snap;
+      let items = snap.items.map(i => ({ ...i, food: t.swap && FOODS[t.swap[i.food]] ? t.swap[i.food] : i.food }));
+      for (const [k, g] of Object.entries(t.set || {})) { if (!FOODS[k]) continue; const x = items.find(i => i.food === k); if (x) x.g = Math.max(0, Math.round(+g || 0)); else if (+g > 0) items.push({ food: k, g: Math.round(+g) }); }
+      items = items.filter(i => i.g > 0);
+      const r = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * 10) / 10]));
+      return { ...snap, items, tot: r(sumItems(items)), edited: true };
+    };
+    const snaps = ids.map(id => [id, tweak(snapshotSlot(id), how[id]), todayPlan.slots.find(s => s.id === id).time]);
     if (snaps.length) mutateLog(l => { l.meals = l.meals || {}; for (const [id, snap, at] of snaps) l.meals[id] = { state: 'eaten', at, ...snap }; }, `${snaps.length === 1 ? 'Mahlzeit' : snaps.length + ' Mahlzeiten'} von Claude abgehakt`);
     done = done.concat(tkIt.map(it => it.id), undoIds);
     try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
