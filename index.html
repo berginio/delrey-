@@ -10572,12 +10572,16 @@ const AppVer = {
       const html = await (await fetch('index.html?v=' + Date.now(), { cache: 'no-store' })).text();
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const fresh = this.fp([...doc.querySelectorAll('script:not([src])')]), mine = this.fp([...document.querySelectorAll('script:not([src])')]);
-      this.tag = t;
-      if (fresh !== mine && !(typeof sheetCtx !== 'undefined' && sheetCtx)) location.reload();
+      if (fresh === mine) { this.tag = t; return; }
+      // nicht mitten im Eintippen oder in einem offenen Fenster neu laden, dann beim nächsten Mal
+      const busyUi = (typeof sheetCtx !== 'undefined' && sheetCtx) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+      if (!busyUi) location.reload();
     } catch (e) {} finally { this.busy = false; }
   }
 };
 setTimeout(() => AppVer.check(), 3000);
+// Während die App offen ist: alle 20 Sekunden nach neuen Einträgen von Claude schauen (und nach einer neuen Version), damit alles gleich zu sehen ist
+setInterval(() => { if (!document.hidden) { inboxCheck(true); AppVer.check(); } }, 20000);
 document.addEventListener('change', async e => {
   if (!e.target || e.target.id !== 'bkFile') return;
   const f = e.target.files && e.target.files[0]; if (!f) return;
