@@ -3689,6 +3689,8 @@ function keepPastSlots(plan) {
   // Was schon dran war, bleibt so, wie es da stand (z. B. das Frühstück, wenn das Training später ausfällt)
   for (const x of plan.slots) {
     const o = snap[x.id]; if (!o || o.key === x.key || o.t > now || x.buy) continue;
+    // von dir (oder Claude) bewusst umgeplant oder ein anderes Gericht gewählt: das neue gilt, auch wenn die Uhrzeit schon vorbei ist
+    if (String(x.key).startsWith('pl_') || (S.prefs.mealPin && S.prefs.mealPin[S.today] && S.prefs.mealPin[S.today][x.id])) continue;
     const m = resolveMeal(o.key, S.prefs && S.prefs.taste, new Set()); if (!m) continue;
     const items = (o.items || []).filter(i => FOODS[i.food]);
     Object.assign(x, { meal: { ...m, n: o.n || m.n, replaced: null }, key: o.key, items, tot: sumItems(items), t: o.t, time: toHHMM(o.t), kept: true });
