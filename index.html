@@ -6075,7 +6075,7 @@ function movePill(idx) {
 /* ================= Sicherung ================= */
 /* Alle Daten dieses Handys (alles unter np:), ohne die GitHub-Tokens. Ist GitHub verbunden (Ziffernblatt oder nur
    für die Sicherung), landet einmal am Tag eine Kopie im geheimen Gist. Sonst als Datei, an die Home erinnert. */
-const BK_FILE = 'delrey-backup.json', BK_SKIP = ['np:watch', 'np:bkgh', 'np:bk', 'np:sync'];
+const BK_FILE = 'delrey-backup.json', BK_SKIP = ['np:watch', 'np:bkgh', 'np:bk', 'np:sync', 'np:syncBase'];
 const gistRaw = (owner, id, file) => `https://gist.githubusercontent.com/${owner}/${id}/raw/${file}`;
 const Backup = {
   info() { try { return JSON.parse(localStorage.getItem('np:bk') || 'null') || {}; } catch (e) { return {}; } },
@@ -6158,6 +6158,37 @@ const Backup = {
 const SYNC_FILE = 'delrey-sync.json';
 const SYNC_KEY = k => /^np:(profile|prefs|weights|train|shop|day:\d{4}-\d{2}-\d{2}|inboxDone|inboxRetro|wzrecent|drinkLast|rank)$/.test(k);
 const SYNC_UNION = { 'np:inboxDone': 250, 'np:inboxRetro': 300 };
+/* Zusammenführen statt überschreiben: Haben beide Geräte denselben Eintrag geändert (z. B. Einstellungen oder den heutigen Tag),
+   wird Feld für Feld gemischt. Nur wo wirklich dasselbe Feld auf beiden Seiten anders ist, gewinnt die neuere Änderung. */
+const syncEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const syncObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function syncMerge(b, l, r, lw) {
+  if (syncEq(l, r)) return l;
+  if (syncEq(l, b)) return r;
+  if (syncEq(r, b)) return l;
+  if (syncObj(l) && syncObj(r)) {
+    const B = syncObj(b) ? b : {}, o = {};
+    for (const k of new Set([...Object.keys(l), ...Object.keys(r), ...Object.keys(B)])) {
+      if (k === 'updatedAt') { o[k] = Math.max(+l[k] || 0, +r[k] || 0); continue; }
+      const v = syncMerge(B[k], l[k], r[k], lw); if (v !== undefined) o[k] = v;
+    }
+    return o;
+  }
+  if (Array.isArray(l) && Array.isArray(r)) {
+    const all = [...l, ...r], B = Array.isArray(b) ? b : [];
+    if (all.length && all.every(x => syncObj(x) && x.id != null)) {   // Listen mit IDs (z. B. Extras): Eintrag für Eintrag
+      const bi = new Map(B.filter(syncObj).map(x => [x.id, x])), li = new Map(l.map(x => [x.id, x])), ri = new Map(r.map(x => [x.id, x])), out = [];
+      for (const id of new Set([...l.map(x => x.id), ...r.map(x => x.id)])) { const v = syncMerge(bi.get(id), li.get(id), ri.get(id), lw); if (v !== undefined) out.push(v); }
+      return out;
+    }
+    if (all.every(x => x === null || typeof x !== 'object')) {   // einfache Listen (z. B. Tage mit Creatin): zusammenlegen, Gelöschtes bleibt gelöscht
+      const Bs = new Set(B), Ls = new Set(l), Rs = new Set(r);
+      return [...new Set([...l, ...r])].filter(x => !(Bs.has(x) && (!Ls.has(x) || !Rs.has(x))));
+    }
+  }
+  return lw ? l : r;
+}
+const syncBase = () => { try { return JSON.parse(localStorage.getItem('np:syncBase') || '{}') || {}; } catch (e) { return {}; } };
 const syncHash = v => { if (v == null) return ''; let h = 0x811c9dc5; for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + '.' + v.length; };
 const Sync = {
   busy: false,
@@ -6195,7 +6226,8 @@ const Sync = {
       if (typeof sheetCtx !== 'undefined' && sheetCtx) return false;
       if (!R && S.profile && S.profile.example) return false;   // frisches Gerät ohne eigene Daten schickt nichts, es wartet auf das andere
       const st = this.st(), first = !st.base, base = st.base || {}, lc = st.lc || {}, now = Date.now();
-      const L = this.local(), RD = R ? R.data : {}, mt = { ...(R && R.mt || {}) }, out = {}, nb = {};
+      const L = this.local(), RD = R ? R.data : {}, mt = { ...(R && R.mt || {}) }, out = {}, nb = {}, BV = syncBase(), nbv = {};
+      const keepBase = k => /^np:(profile|prefs|train|shop)$/.test(k) || (/^np:day:/.test(k) && k.slice(7) >= isoDate(addDays(new Date(), -10)));
       let gotNew = false, push = !R;
       for (const k of new Set([...Object.keys(L), ...Object.keys(RD), ...Object.keys(base)])) {
         if (!SYNC_KEY(k)) continue;
@@ -6207,17 +6239,26 @@ const Sync = {
           if (v === l) v = l; else if (v === r) v = r;
         }
         else if (hl === hr || !R) v = l;
-        else if (first) v = r !== undefined ? r : l;          // neues Gerät: übernimmt den Stand der anderen
+        else if (first) {                                       // neues Gerät: übernimmt den Stand der anderen, Listen werden zusammengelegt
+          v = r !== undefined ? r : l;
+          if (l !== undefined && r !== undefined) { try { const L0 = JSON.parse(l), R0 = JSON.parse(r); if (syncObj(L0) && syncObj(R0)) { const m = JSON.stringify(syncMerge(undefined, L0, R0, false)); v = m === r ? r : m === l ? l : m; } } catch (e) {} }
+        }
         else if (hl === (base[k] || '')) v = r;                // nur das andere Gerät hat geändert
         else if (hr === (base[k] || '')) v = l;                // nur hier geändert
-        else v = (lc[k] || now) >= (mt[k] || 0) ? l : r;       // beide: die neuere Änderung
+        else {                                                  // beide geändert: Feld für Feld zusammenführen
+          const lw = (lc[k] || now) >= (mt[k] || 0);
+          let L0, R0, B0; try { L0 = JSON.parse(l); R0 = JSON.parse(r); B0 = BV[k] != null ? JSON.parse(BV[k]) : undefined; } catch (e) { L0 = R0 = undefined; }
+          if (L0 !== undefined && R0 !== undefined && (syncObj(L0) || Array.isArray(L0))) { const m = JSON.stringify(syncMerge(B0, L0, R0, lw)); v = m === l ? l : m === r ? r : m; }
+          else v = lw ? l : r;
+        }
         if (v !== l) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} gotNew = true; }
         if (v !== r) { push = true; if (v === l) mt[k] = lc[k] || now; }
-        if (v != null) { out[k] = v; nb[k] = syncHash(v); }
+        if (v != null) { out[k] = v; nb[k] = syncHash(v); if (keepBase(k)) nbv[k] = v; }
       }
       if (push) await Watch.api('PATCH', '/gists/' + id, { files: { [SYNC_FILE]: { content: JSON.stringify({ app: 'DEL REY', v: 1, at: new Date().toISOString(), data: out, mt }) } } }, g.token);
       const cur = this.st();
       this.save({ ...cur, id, base: nb, lc: {}, at: Date.now(), err: '' });
+      try { localStorage.setItem('np:syncBase', JSON.stringify(nbv)); } catch (e) {}
       if (first && !cur.at) Backup.note({ ghAt: Date.now() });
       if (gotNew) { Store.loadLocal(); try { computeToday(); renderAll(false); } catch (e) {} toast('Mit deinem anderen Gerät abgeglichen'); }
       return true;
@@ -6367,7 +6408,7 @@ function inboxRetro(items, fixedBy, dOf) {
     let ch = false;
     byDay[d].forEach((it, j) => parseChatCodes(it.code || '').add.forEach((e, i) => {
       if (names.has(e.n)) return;
-      l.extras = (l.extras || []).concat({ id: base + j + i + Math.random().toString(36).slice(2, 5), name: e.n, time: e.time || '12:00', kcal: e.kcal, p: e.p, c: e.c, f: e.f, fib: 0,
+      l.extras = (l.extras || []).concat({ id: 'ib_' + it.id + '_' + i, name: e.n, time: e.time || '12:00', kcal: e.kcal, p: e.p, c: e.c, f: e.f, fib: 0,
         leu: Math.round(e.p * LEU_PER_P * 10) / 10, src: 'claude', replaces: null });
       names.add(e.n); ch = true; n++;
     }));
@@ -6586,7 +6627,7 @@ async function inboxCheck(force) {
   if (!fresh.length) { if (old.length) try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.concat(old).slice(-200))); } catch (e) {} return; }
   // "extra": true heißt zusätzlich gegessen, ersetzt also keine geplante Mahlzeit
   const r = { add: [] };
-  for (const it of fresh) parseChatCodes(it.code || '').add.forEach(e => r.add.push({ ...e, extra: !!it.extra }));
+  for (const it of fresh) parseChatCodes(it.code || '').add.forEach((e, j) => r.add.push({ ...e, extra: !!it.extra, ibid: it.id + '_' + j }));
   if (!r.add.length) return;
   const undo = fresh.filter(it => it.fix && done.includes(it.fix)).map(it => items.find(o => o.id === it.fix)).filter(Boolean)
     .map(o => (parseChatCodes(o.code || '').add[0] || {}).n).filter(Boolean);
@@ -6607,7 +6648,7 @@ async function inboxCheck(force) {
     if (back.length) moveTo(back);
   }
   const taken = new Set(), base = Date.now().toString(36);
-  const entries = r.add.map((e, i) => ({ id: base + i + Math.random().toString(36).slice(2, 5), name: e.n, time: e.time || toHHMM(nowMin()), kcal: e.kcal, p: e.p, c: e.c, f: e.f, fib: 0,
+  const entries = r.add.map((e, i) => ({ id: e.ibid ? 'ib_' + e.ibid : base + i + Math.random().toString(36).slice(2, 5), name: e.n, time: e.time || toHHMM(nowMin()), kcal: e.kcal, p: e.p, c: e.c, f: e.f, fib: 0,
     leu: Math.round(e.p * LEU_PER_P * 10) / 10, src: 'claude', replaces: null }));
   const extra = new Set(entries.filter((en, i) => r.add[i].extra));
   entries.slice().sort((a, b) => b.kcal - a.kcal).forEach(en => {
