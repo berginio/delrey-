@@ -6528,9 +6528,14 @@ async function inboxCheck(force) {
     }
     const meals = S.log.meals || {}, ids = [], how = {};
     for (const it of tkIt) for (const name of (it.tick.names || [])) {
-      const q = nm(name);
-      const sl = todayPlan.slots.find(s => !ids.includes(s.id) && !(meals[s.id] && meals[s.id].state === 'eaten') && s.meal &&
-        (nm(s.key).includes(q) || nm(s.meal.n).includes(q) || (s.items || []).some(i => nm((FOODS[i.food] || {}).n).includes(q))));
+      // ein Name oder eine Liste von Alternativen: die erste, die heute geplant ist, wird abgehakt
+      let sl = null;
+      for (const alt of [].concat(name)) {
+        const q = nm(alt);
+        sl = todayPlan.slots.find(s => !ids.includes(s.id) && !(meals[s.id] && meals[s.id].state === 'eaten') && s.meal &&
+          (nm(s.key).includes(q) || nm(s.meal.n).includes(q) || (s.items || []).some(i => nm((FOODS[i.food] || {}).n).includes(q))));
+        if (sl) break;
+      }
       if (sl) { ids.push(sl.id); how[sl.id] = it.tick; }
     }
     // beim Abhaken anpassen: "swap": { bread: "wholetoast" } tauscht eine Zutat, "set": { wholetoast: 140, apple: 0 } setzt Gramm (0 = weggelassen)

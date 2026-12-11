@@ -320,6 +320,34 @@
    "id": "2026-12-10-toast-5",
    "d": "2026-12-10",
    "code": "DR+ 5 Scheiben Vollkorntoast | 343 kcal | E 12 | KH 57 | F 5 | 20:35"
+  },
+  {
+   "id": "2026-12-11-tick-isobanana",
+   "d": "2026-12-11!tick",
+   "tick": {
+    "names": [
+     [
+      "isobanana",
+      "isoshake",
+      "isoclear"
+     ]
+    ],
+    "set": {
+     "banana": 120
+    }
+   }
+  },
+  {
+   "id": "2026-12-11-tick-burgerbowl",
+   "d": "2026-12-11!tick",
+   "tick": {
+    "names": [
+     [
+      "burgerbowl",
+      "burger"
+     ]
+    ]
+   }
   }
  ]
 }
