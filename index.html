@@ -6497,6 +6497,28 @@ async function inboxCheck(force) {
     done = done.concat(cdIt.map(it => it.id));
     try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
   }
+  // Eingeplantes Gericht von heute ersetzen ("replan": { from: "spaghetti", n: "…", items: [{ k: "wgnocchi", g: 250 }, …], t: "20:00" }).
+  // Die Mengen rechnet der Plan danach wie bei jedem eingeplanten Gericht passend zu deinen Zielen.
+  const rpIt = items.filter(it => it && it.id && it.replan && Array.isArray(it.replan.items) && !done.includes(it.id) && dOf(it) === S.today);
+  if (rpIt.length && todayPlan) {
+    const nm = v => normQ(v || '').replace(/[^a-z0-9]/g, ''), meals = S.log.meals || {};
+    const sw = { ...(S.prefs.swaps || {}) }, pe = JSON.parse(JSON.stringify(S.prefs.planExtra || {}));
+    let hit = 0;
+    for (const it of rpIt) {
+      const R = it.replan, plan = { n: R.n || 'Eingeplantes Gericht', items: R.items.filter(x => FOODS[x.k] && +x.g > 0).map(x => ({ k: x.k, g: Math.round(+x.g) })) };
+      if (!plan.items.length) continue;
+      const q = nm(R.from || '');
+      // passt mehreres, zuerst das zur genannten Uhrzeit, dann das von dir selbst eingeplante
+      const cands = q ? todayPlan.slots.filter(s => s.meal && !meals[s.id] && (nm(s.meal.n).includes(q) || nm(s.key).includes(q) || (s.items || []).some(i => nm((FOODS[i.food] || {}).n).includes(q)))) : [];
+      const sl = cands.find(s => R.t && s.time === R.t) || cands.find(s => String(s.key).startsWith('pl_')) || cands[0];
+      if (sl && sl.planExtra) { const L = pe[S.today] || []; const x = L.find(y => y.id === sl.id); if (x) { x.n = plan.n; x.items = plan.items; if (R.t) x.t = R.t; hit++; } }
+      else if (sl) { sw[S.today + ':' + sl.id] = { plan }; hit++; }
+      else { pe[S.today] = (pe[S.today] || []).concat({ id: 'px' + Date.now().toString(36), t: R.t || '19:00', ...plan }); hit++; }
+    }
+    done = done.concat(rpIt.map(it => it.id));
+    try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
+    if (hit) { S.prefs = { ...S.prefs, swaps: sw, planExtra: pe }; Store.savePrefs(); computeToday(); try { renderAll(false); } catch (e) {} toast('Gericht von Claude umgeplant'); }
+  }
   // Geplante Mahlzeit von heute auslassen ("skip": { names: ["topfen"] } oder { last: true } für die letzte noch offene)
   const skIt = items.filter(it => it && it.id && it.skip && !done.includes(it.id) && dOf(it) === S.today);
   if (skIt.length && todayPlan) {

@@ -333,6 +333,37 @@
     ],
     "as": "burgerbowl"
    }
+  },
+  {
+   "id": "2026-12-11-replan-gnocchi",
+   "d": "2026-12-11!replan",
+   "replan": {
+    "from": "spaghetti",
+    "t": "20:00",
+    "n": "Gnocchi mit Hähnchen in Tomaten-Frischkäse-Sauce",
+    "items": [
+     {
+      "k": "wgnocchi",
+      "g": 250
+     },
+     {
+      "k": "chicken",
+      "g": 150
+     },
+     {
+      "k": "tomsauce5",
+      "g": 150
+     },
+     {
+      "k": "creamch",
+      "g": 40
+     },
+     {
+      "k": "oil",
+      "g": 5
+     }
+    ]
+   }
   }
  ]
 }
