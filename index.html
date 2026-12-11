@@ -2459,7 +2459,7 @@ function slotMax(sl, food) {
     if (F.c * 4 >= kc * 0.5) m = Math.min(m, Math.round(550 / F.kcal * 100 / 5) * 5);
     else if (F.p * 4 >= kc * 0.4) m = Math.min(m, 250, Math.round(450 / F.kcal * 100 / 5) * 5);
   }
-  if (F && isEvening(sl) && F.grp === 'bread' && F.piece && ['loaf', 'toast'].includes(F.sub)) m = Math.min(m, 3 * F.piece);
+  if (F && isEvening(sl) && F.grp === 'bread' && F.piece && ['loaf', 'toast'].includes(F.sub)) m = Math.min(m, (sl && sl.id === 'gapx' ? 5 : 3) * F.piece);
   return m;
 }
 function capSlotItems(sl, items) {
@@ -3276,7 +3276,7 @@ function planRemaining(plan, log) {
   }
   // Fehlen trotzdem noch Kohlenhydrate (z. B. weil Snacks ausgefallen sind), kommt mehr von der Beilage dazu:
   // bei den Spaghetti mehr Nudeln, beim Reisgericht mehr Reis. Erst die Hauptmahlzeiten, die noch kommen.
-  if (open.length) carbTopUp(adjusted, eaten, plan);
+  if (open.length) { carbTopUp(adjusted, eaten, plan); kcalFill(adjusted, eaten, plan); }
   const openTot = adjusted.filter(a => !a.skip).reduce((t, a) => add(t, a.tot), Z());
   const projected = add(eaten, openTot);
   const gap = { kcal: plan.target.kcal - projected.kcal, p: plan.target.p - projected.p, c: plan.target.c - projected.c, f: plan.target.f - projected.f };
@@ -3311,6 +3311,40 @@ function carbTopUp(adjusted, eaten, plan) {
     c.it.g = g1; needC -= (g1 - g0) * per;
     c.a.tot = sumItems(c.a.items); c.a.changed = true;
     c.a.carbUp = { food: c.it.food, from: g0, to: g1 };
+  }
+}
+/* Kalorien haben Vorrang: Fehlen danach immer noch Kalorien (etwas ausgelassen, weniger gegessen …), werden die Portionen
+   der Mahlzeiten, die heute noch kommen, Schritt für Schritt größer, bis das Ziel erreicht ist. Zuerst die Zutat, deren Nährwert
+   am meisten fehlt (meist Kohlenhydrate), jede höchstens knapp doppelt so viel wie geplant und nie über eine realistische Menge. */
+function kcalFill(adjusted, eaten, plan) {
+  const T = plan.target, d0 = new Date(), now = plan.date === isoDate(d0) ? d0.getHours() * 60 + d0.getMinutes() : 0;
+  const slotOf = id => plan.slots.find(x => x.id === id) || {};
+  const act = adjusted.filter(a => !a.skip), later = act.filter(a => (slotOf(a.id).t || 0) >= now - 30);
+  if (!later.length) return;
+  const g0 = {}; for (const a of later) for (const it of a.items) g0[a.id + ':' + it.food] = it.g;
+  const share = (F, m) => { const kc = F.p * 4 + F.c * 4 + F.f * 9 || F.kcal || 1; return (m === 'c' ? F.c * 4 : m === 'f' ? F.f * 9 : F.p * 4) / kc; };
+  for (let n = 0; n < 200; n++) {
+    const t = act.reduce((x, a) => add(x, a.tot), Z()), gk = T.kcal - (eaten.kcal + t.kcal);
+    if (gk <= 40) break;
+    const need = { c: (T.c - eaten.c - t.c) * 4, f: (T.f - eaten.f - t.f) * 9, p: (T.p - eaten.p - t.p) * 4 };
+    let best = null;
+    for (const m of ['c', 'f', 'p'].sort((x, y) => need[y] - need[x])) {
+      for (const a of later) {
+        const sl = slotOf(a.id);
+        for (const it of a.items) {
+          const F = FOODS[it.food]; if (!F || !F.kcal || share(F, m) < 0.5) continue;
+          const b = g0[a.id + ':' + it.food] || it.g, cap = Math.min(slotMax(sl, it.food), Math.max(b * 1.9, b + (F.piece || 0)));
+          if (it.g >= cap) continue;
+          const sc = share(F, m) - it.g / Math.max(1, b) * 0.3;   // lieber das, was noch wenig vergrößert ist
+          if (!best || sc > best.sc) best = { a, it, F, cap, sc };
+        }
+      }
+      if (best) break;
+    }
+    if (!best) break;
+    const step = best.F.piece || (best.F.kcal > 400 ? 5 : 10);
+    best.it.g = Math.min(best.cap, best.it.g + step);
+    best.a.tot = sumItems(best.a.items); best.a.changed = true;
   }
 }
 function fillerFor(gap) {
