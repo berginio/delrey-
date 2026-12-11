@@ -322,31 +322,16 @@
    "code": "DR+ 5 Scheiben Vollkorntoast | 343 kcal | E 12 | KH 57 | F 5 | 20:35"
   },
   {
-   "id": "2026-12-11-tick-isobanana",
+   "id": "2026-12-11-wraps-als-burgerbowl",
    "d": "2026-12-11!tick",
    "tick": {
     "names": [
      [
-      "isobanana",
-      "isoshake",
-      "isoclear"
+      "wraps",
+      "wrap"
      ]
     ],
-    "set": {
-     "banana": 120
-    }
-   }
-  },
-  {
-   "id": "2026-12-11-tick-burgerbowl",
-   "d": "2026-12-11!tick",
-   "tick": {
-    "names": [
-     [
-      "burgerbowl",
-      "burger"
-     ]
-    ]
+    "as": "burgerbowl"
    }
   }
  ]

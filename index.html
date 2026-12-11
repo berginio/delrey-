@@ -6539,8 +6539,13 @@ async function inboxCheck(force) {
       if (sl) { ids.push(sl.id); how[sl.id] = it.tick; }
     }
     // beim Abhaken anpassen: "swap": { bread: "wholetoast" } tauscht eine Zutat, "set": { wholetoast: 140, apple: 0 } setzt Gramm (0 = weggelassen)
+    // "as": "burgerbowl" = statt der geplanten Mahlzeit ein anderes Gericht, gleich viele Kalorien wie geplant
     const tweak = (snap, t) => {
-      if (!t || (!t.swap && !t.set)) return snap;
+      if (!t || (!t.swap && !t.set && !t.as)) return snap;
+      if (t.as && MEALS[t.as]) {
+        const m = resolveMeal(t.as, S.prefs && S.prefs.taste, new Set());
+        if (m) { let it = m.items.map(([food, g]) => ({ food, g })); const k0 = sumItems(it).kcal || 1, f = (snap.tot.kcal || k0) / k0; it = it.map(i => ({ ...i, g: Math.max(5, Math.round(i.g * f / 5) * 5) })); snap = { ...snap, items: it, n: m.n, key: t.as }; }
+      }
       let items = snap.items.map(i => ({ ...i, food: t.swap && FOODS[t.swap[i.food]] ? t.swap[i.food] : i.food }));
       for (const [k, g] of Object.entries(t.set || {})) { if (!FOODS[k]) continue; const x = items.find(i => i.food === k); if (x) x.g = Math.max(0, Math.round(+g || 0)); else if (+g > 0) items.push({ food: k, g: Math.round(+g) }); }
       items = items.filter(i => i.g > 0);
