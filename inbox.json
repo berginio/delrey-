@@ -364,6 +364,18 @@
      }
     ]
    }
+  },
+  {
+   "id": "2026-12-11-tick-gnocchi",
+   "d": "2026-12-11!tick",
+   "tick": {
+    "names": [
+     [
+      "gnocchi",
+      "haehnchen"
+     ]
+    ]
+   }
   }
  ]
 }
