@@ -10515,7 +10515,28 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && e.target.id === 'se-q') { const f = $('#seHits [data-act="se-pick"]'); if (f) { e.preventDefault(); f.click(); } return; }
   if (e.key === 'Enter' && e.target && e.target.id === 'wzSearch') { const f = $('#wzCard .tr-row, #wzCard .wz-rec .pchip'); if (f) { e.preventDefault(); f.click(); } }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); Cal.push(); Sync.then(() => { inboxCheck(true); Backup.auto(); }); watchBurnCheck(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); Cal.push(); Sync.then(() => { inboxCheck(true); Backup.auto(); }); watchBurnCheck(); AppVer.check(); } });
+/* Neue Version der App: beim Zurückkommen in die App prüfen und dann neu laden, damit immer der neueste Stand läuft */
+const AppVer = {
+  tag: null,
+  on() { return /github\.io$/.test(location.hostname); },
+  async get() { try { const r = await fetch('index.html?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); return r.ok ? (r.headers.get('etag') || r.headers.get('last-modified')) : null; } catch (e) { return null; } },
+  // Fingerabdruck des laufenden Programms (der Text der Skripte), damit auch eine zwischengespeicherte alte Seite erkannt wird
+  fp(scripts) { let h = 0x811c9dc5, n = 0; for (const sc of scripts) { const t = sc.text || ''; n += t.length; for (let i = 0; i < t.length; i += 7) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } } return (h >>> 0).toString(36) + '.' + n; },
+  async check() {
+    if (!this.on() || this.busy) return;
+    this.busy = true;
+    try {
+      const t = await this.get(); if (!t || t === this.tag) return;
+      const html = await (await fetch('index.html?v=' + Date.now(), { cache: 'no-store' })).text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const fresh = this.fp([...doc.querySelectorAll('script:not([src])')]), mine = this.fp([...document.querySelectorAll('script:not([src])')]);
+      this.tag = t;
+      if (fresh !== mine && !(typeof sheetCtx !== 'undefined' && sheetCtx)) location.reload();
+    } catch (e) {} finally { this.busy = false; }
+  }
+};
+setTimeout(() => AppVer.check(), 3000);
 document.addEventListener('change', async e => {
   if (!e.target || e.target.id !== 'bkFile') return;
   const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -10620,7 +10641,7 @@ function mealMoveSet(iso, slot, hhmm) {
   document.addEventListener('touchcancel', () => { if (D && !D.on) reset(); else if (D) end(); });
   document.addEventListener('contextmenu', e => { if (D) e.preventDefault(); });
 })();
-if (/[?&]dbg\b/.test(location.search)) window.__np = { get S() { return S; }, get plan() { return todayPlan; }, get rem() { return todayRem; }, calcTargets, MEALS, FOODS, mealNameOf, rankBadge, RANKS, planDay, planPr, shoppingCycle, addDays, isoDate, computeToday, shopSnapSync, rankCompute, shopAskList, availOn, voiceParse, voiceHandle, Voice, ASR, vMatches, vNear, vSplitWord, vPrompt, vLex, Watch, watchBurnCheck, balanceItems, inboxCheck, planRemaining, Sync, Backup };
+if (/[?&]dbg\b/.test(location.search)) window.__np = { get S() { return S; }, get plan() { return todayPlan; }, get rem() { return todayRem; }, calcTargets, MEALS, FOODS, mealNameOf, rankBadge, RANKS, planDay, planPr, shoppingCycle, addDays, isoDate, computeToday, shopSnapSync, rankCompute, shopAskList, availOn, voiceParse, voiceHandle, Voice, ASR, vMatches, vNear, vSplitWord, vPrompt, vLex, Watch, watchBurnCheck, balanceItems, inboxCheck, planRemaining, Sync, Backup, AppVer };
 })();
 </script>
 
