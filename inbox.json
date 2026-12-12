@@ -403,6 +403,14 @@
     "n": "Omega-3",
     "since": "2026-12-09"
    }
+  },
+  {
+   "id": "2026-12-12-replan-reisfleisch",
+   "d": "2026-12-12!replan",
+   "replan": {
+    "from": "spaghetti",
+    "meal": "reisfleisch"
+   }
   }
  ]
 }

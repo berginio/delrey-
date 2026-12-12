@@ -2384,6 +2384,8 @@ const MEALS = {
                how:'{0n} im Topf krümelig anbraten. Mit Chilipulver, Kreuzkümmel und Salz würzen. {3n} dazu. {1n} abspülen und dazu. {2n} dazu. 15 Minuten köcheln lassen. {4n} daneben kochen.'},
   gnocchi:    {n:'Gnocchi-Pfanne mit {1d}', cook:true, icon:'cooking-pot', items:[['wgnocchi',250,'C','core'],['chicken',150,'P','main'],['tomsauce5',150,0,'main'],['mozza',60,'F'],['spinach',100,0],['oil',5,'F']],
                how:'{0n} in der Pfanne goldbraun anbraten und kurz herausnehmen. {1n} in Würfeln anbraten. {4n} zusammenfallen lassen. {2n} und die Gnocchi dazu. {3n} in Stücken drauf und zugedeckt schmelzen lassen. Mit Oregano und Salz würzen.'},
+  reisfleisch:{n:'Reisfleisch', cook:true, icon:'cooking-pot', items:[['pork',180,'P','main'],['rice',90,'C','core'],['passata',80,0,'main'],['oil',8,'F'],['parmesan',10,0]],
+               how:'{0n} in kleine Würfel schneiden und in {3n} kräftig anbraten, mit Paprikapulver, Salz und Pfeffer würzen. {1n} kurz mitrösten. {2n} und die doppelte Menge Wasser wie Reis dazugeben und zugedeckt etwa 20 Minuten leise köcheln lassen, bis der Reis weich ist. Mit {4n} bestreut servieren.'},
   geschnetzeltes:{n:'Rahmgeschnetzeltes mit {1d}', cook:true, icon:'cooking-pot', items:[['turkey',170,'P','main'],['spaetzle',90,'C','core'],['creamch',40,'F'],['mushrooms',150,0],['oil',5,'F']],
                how:'{1n} in Salzwasser kochen. {0n} in Streifen scharf anbraten, salzen und pfeffern. {3n} in Scheiben mitbraten. {2n} mit einem Schuss Wasser zu einer cremigen Sauce einrühren.'},
   couscous:   {n:'{1p}-Bowl mit {0d}', cook:true, icon:'bowl-food', items:[['pork',170,'P','main'],['couscous',80,'C','core'],['zucchini',150,0],['paprika',100,0],['greekyog',80,0],['oil',8,'F']],
@@ -2429,10 +2431,10 @@ const POOLS = {
   lunch:  ['chickenbox','turkeywrap','tunabowl','turkeyrice'],
   pregym: ['prerice','prerun'],
   prerun: ['prerun','prerice'],
-  dinner: ['burgerbowl','salmon','wraps','bolognese','turkeyrice','friedrice','steak','chickenbox','pasta','curry','chili','gnocchi','ofen','geschnetzeltes','couscous'],
+  dinner: ['burgerbowl','salmon','wraps','bolognese','turkeyrice','friedrice','steak','chickenbox','pasta','curry','chili','gnocchi','ofen','geschnetzeltes','couscous','reisfleisch'],
   // Alle Hauptgerichte in einer Runde. Jede Woche bekommt die nächsten 9 davon (siehe mainWindow).
   // Nachbarn unterscheiden sich in Beilage und Fleisch, ähnliche Gerichte stehen 7 bis 8 Plätze auseinander.
-  main:   ['chickenbox','burgerbowl','curry','bolognese','turkeywrap','steak','gnocchi','couscous','turkeyrice','salmon','friedrice','geschnetzeltes','wraps','tunabowl','pasta','chili','ofen'],
+  main:   ['chickenbox','burgerbowl','curry','bolognese','turkeywrap','steak','gnocchi','couscous','turkeyrice','salmon','friedrice','geschnetzeltes','wraps','tunabowl','pasta','chili','ofen','reisfleisch'],
   late:   ['topfen','skyrlate','cottagelate'],
   work:   ['isoshake','wheyshake'],
   workpre:['prerun','isobanana'],
@@ -2472,7 +2474,7 @@ function capFoods(slots, pr) {
   for (const sl of slots) {
     if (!sl.meal || sl.meal.portion) continue;
     const full = Object.keys(FOOD_CAP).filter(f => (cnt[f] || 0) >= FOOD_CAP[f]);
-    if ((full.some(f => mealHas(sl.meal, f)) || !eveningOk(sl, sl.meal)) && sl.spec && sl.spec.pool) {
+    if (!sl.meal.pinned && (full.some(f => mealHas(sl.meal, f)) || !eveningOk(sl, sl.meal)) && sl.spec && sl.spec.pool) {   // bewusst gewählt: bleibt
       const cands = (POOLS[sl.spec.pool] || []).concat(CAP_ALT[sl.spec.pool] || ['breadapple']);
       for (const k of cands) {
         const m = resolveMeal(k, pr.taste, new Set());
@@ -2612,18 +2614,18 @@ function pickMeal(pref, pool, taste, used) {
 const SPICES = {
   salz: { n: 'Salz' }, pfeffer: { n: 'Pfeffer' }, knoblauch: { n: 'Knoblauchpulver', s: 'Knoblauch', note: 'oder frischer Knoblauch' },
   kreuzkuemmel: { n: 'Kreuzkümmel gemahlen', s: 'Kreuzkümmel' }, dill: { n: 'Dill', note: 'getrocknet oder tiefgekühlt' }, zimt: { n: 'Zimt' },
-  curry: { n: 'Currypulver' }, chili: { n: 'Chilipulver', note: 'oder Chiliflocken' }, oregano: { n: 'Oregano', note: 'getrocknet' },
+  paprikapulver: { n: 'Paprikapulver edelsüß', s: 'Paprikapulver' }, curry: { n: 'Currypulver' }, chili: { n: 'Chilipulver', note: 'oder Chiliflocken' }, oregano: { n: 'Oregano', note: 'getrocknet' },
   kraeuter: { n: 'Kräutermischung', s: 'Kräuter', note: 'tiefgekühlt oder getrocknet' },
 };
 const MEAL_SPICES = { cottagebread: ['salz', 'pfeffer'], turkeywrap: ['salz', 'knoblauch'], salmon: ['salz', 'dill'], wraps: ['salz', 'kreuzkuemmel', 'knoblauch'], bolognese: ['salz', 'pfeffer'], cottagelate: ['zimt'],
   curry: ['curry', 'salz'], chili: ['chili', 'kreuzkuemmel', 'salz'], gnocchi: ['oregano', 'salz'], ofen: ['salz', 'pfeffer', 'knoblauch', 'kraeuter'],
-  geschnetzeltes: ['salz', 'pfeffer'], couscous: ['salz', 'pfeffer', 'knoblauch'] };
+  geschnetzeltes: ['salz', 'pfeffer'], couscous: ['salz', 'pfeffer', 'knoblauch'], reisfleisch: ['paprikapulver', 'salz', 'pfeffer'] };
 
 /* Gericht-Familien: zwei Hauptmahlzeiten am selben Tag sollen sich klar unterscheiden
    (nicht zweimal Reis mit Teriyaki, nicht zweimal Wraps). Reste vom Mittag isst man abends sowieso. */
 const FAM = { chickenbox:'reis', tunabowl:'reis', turkeyrice:'reis', friedrice:'reis', curry:'reis', turkeywrap:'wrap', wraps:'wrap', coldwrap:'wrap',
   burgerbowl:'erdapfel', salmon:'erdapfel', steak:'erdapfel', ofen:'erdapfel', pasta:'pasta', bolognese:'pasta', chili:'eintopf', gnocchi:'gnocchi',
-  geschnetzeltes:'spaetzle', couscous:'couscous', jause:'brot', lachsbrot:'brot', skyrbig:'muesli' };
+  geschnetzeltes:'spaetzle', couscous:'couscous', reisfleisch:'reis', jause:'brot', lachsbrot:'brot', skyrbig:'muesli' };
 /* Gerichte, die sich zu ähnlich sind: in einer Woche höchstens eines davon */
 const TWIN = { chickenbox:'teriyaki', turkeyrice:'teriyaki', turkeywrap:'fleischwrap', wraps:'fleischwrap' };
 const dishKey = k => TWIN[k] || k;
@@ -6576,25 +6578,29 @@ async function inboxCheck(force) {
   }
   // Eingeplantes Gericht von heute ersetzen ("replan": { from: "spaghetti", n: "…", items: [{ k: "wgnocchi", g: 250 }, …], t: "20:00" }).
   // Die Mengen rechnet der Plan danach wie bei jedem eingeplanten Gericht passend zu deinen Zielen.
-  const rpIt = items.filter(it => it && it.id && it.replan && Array.isArray(it.replan.items) && !done.includes(it.id) && dOf(it) === S.today);
+  // Mit "meal": "reisfleisch" kommt stattdessen ein Gericht aus der App (mit Rezept und Foto), Mengen wie sonst passend gerechnet.
+  const rpIt = items.filter(it => it && it.id && it.replan && (Array.isArray(it.replan.items) || MEALS[it.replan.meal]) && !done.includes(it.id) && dOf(it) === S.today);
   if (rpIt.length && todayPlan) {
     const nm = v => normQ(v || '').replace(/[^a-z0-9]/g, ''), meals = S.log.meals || {};
-    const sw = { ...(S.prefs.swaps || {}) }, pe = JSON.parse(JSON.stringify(S.prefs.planExtra || {}));
+    const sw = { ...(S.prefs.swaps || {}) }, pe = JSON.parse(JSON.stringify(S.prefs.planExtra || {})), pin = JSON.parse(JSON.stringify(S.prefs.mealPin || {}));
     let hit = 0;
     for (const it of rpIt) {
-      const R = it.replan, plan = { n: R.n || 'Eingeplantes Gericht', items: R.items.filter(x => FOODS[x.k] && +x.g > 0).map(x => ({ k: x.k, g: Math.round(+x.g) })) };
+      const R = it.replan, M = MEALS[R.meal], src = Array.isArray(R.items) ? R.items : M.items.map(([k, g]) => ({ k, g }));
+      const plan = { n: R.n || (M && !/\{/.test(M.n) ? M.n : 'Eingeplantes Gericht'), items: src.filter(x => FOODS[x.k] && +x.g > 0).map(x => ({ k: x.k, g: Math.round(+x.g) })) };
       if (!plan.items.length) continue;
       const q = nm(R.from || '');
       // passt mehreres, zuerst das zur genannten Uhrzeit, dann das von dir selbst eingeplante
       const cands = q ? todayPlan.slots.filter(s => s.meal && !meals[s.id] && (nm(s.meal.n).includes(q) || nm(s.key).includes(q) || (s.items || []).some(i => nm((FOODS[i.food] || {}).n).includes(q)))) : [];
-      const sl = cands.find(s => R.t && s.time === R.t) || cands.find(s => String(s.key).startsWith('pl_')) || cands[0];
+      let sl = cands.find(s => R.t && s.time === R.t) || cands.find(s => String(s.key).startsWith('pl_')) || cands[0];
+      if (!sl && M) sl = todayPlan.slots.find(s => s.id === 'dinner' && s.meal && !meals[s.id]);   // nichts Passendes gefunden: das Abendessen
       if (sl && sl.planExtra) { const L = pe[S.today] || []; const x = L.find(y => y.id === sl.id); if (x) { x.n = plan.n; x.items = plan.items; if (R.t) x.t = R.t; hit++; } }
+      else if (sl && M && !sl.buy && sl.key !== 'kantine') { delete sw[S.today + ':' + sl.id]; (pin[S.today] = pin[S.today] || {})[sl.id] = R.meal; hit++; }
       else if (sl) { sw[S.today + ':' + sl.id] = { plan }; hit++; }
       else { pe[S.today] = (pe[S.today] || []).concat({ id: 'px' + Date.now().toString(36), t: R.t || '19:00', ...plan }); hit++; }
     }
     done = done.concat(rpIt.map(it => it.id));
     try { localStorage.setItem(INBOX_KEY, JSON.stringify(done.slice(-200))); } catch (e) {}
-    if (hit) { S.prefs = { ...S.prefs, swaps: sw, planExtra: pe }; Store.savePrefs(); computeToday(); try { renderAll(false); } catch (e) {} toast('Gericht von Claude umgeplant'); }
+    if (hit) { S.prefs = { ...S.prefs, swaps: sw, planExtra: pe, mealPin: pin }; Store.savePrefs(); computeToday(); try { renderAll(false); } catch (e) {} toast('Gericht von Claude umgeplant'); }
   }
   // Geplante Mahlzeit von heute auslassen ("skip": { names: ["topfen"] } oder { last: true } für die letzte noch offene)
   const skIt = items.filter(it => it && it.id && it.skip && !done.includes(it.id) && dOf(it) === S.today);
