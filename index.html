@@ -2237,6 +2237,7 @@ const FOODS = {
   couscous: {n:'Couscous', nom:'Couscous', dat:'Couscous', pre:'Couscous', kcal:355, p:12, c:68, f:2, fib:6, cat:'vorrat', grp:'side', pack:500, packLabel:'500-g-Packung', stock:true, raw:true},
   oats:     {n:'Haferflocken', nom:'Haferflocken', dat:'Haferflocken', kcal:372, p:13.5, c:58.7, f:7.0, fib:10, cat:'vorrat', grp:'oats', pack:500, packLabel:'500-g-Packung', stock:true, raw:true},
   ricecake: {n:'Reiswaffeln', nom:'Reiswaffeln', dat:'Reiswaffeln', kcal:387, p:8, c:81, f:3, fib:3, cat:'vorrat', grp:'crisp', pack:100, packLabel:'100-g-Packung', stock:true, piece:8, pn:['Reiswaffel','Reiswaffeln']},
+  lentilchips: {n:'Linsenchips', nom:'Linsenchips', dat:'Linsenchips', kcal:455, p:14, c:60, f:16, fib:7, cat:'vorrat', grp:'crisp', pack:90, packLabel:'90-g-Packung', stock:true},
   corncake: {n:'Maiswaffeln', nom:'Maiswaffeln', dat:'Maiswaffeln', kcal:383, p:8, c:79, f:3, fib:5, cat:'vorrat', grp:'crisp', pack:120, packLabel:'120-g-Packung', stock:true, piece:8, pn:['Maiswaffel','Maiswaffeln']},
   zwieback: {n:'Zwieback', nom:'Zwieback', dat:'Zwieback', kcal:410, p:11, c:72, f:6, fib:4, cat:'vorrat', grp:'crisp', pack:225, packLabel:'225-g-Packung', stock:true, piece:10, pn:['Zwieback','Zwieback']},
   // Gemüse (für alle, die es mögen; wer es ausschließt, bekommt es nie)
@@ -2295,7 +2296,7 @@ const FOODS = {
 const MEATMIN = { steak:200, salmon:125 };
 
 /* Sinnvolle Höchstmengen pro Portion, damit nichts absurd groß wird */
-const MAXG = { potato:500, rice:150, pasta:150, couscous:150, oats:120, bread:200, roll:180, wrap:186, ricecake:48, corncake:48, zwieback:50,
+const MAXG = { lentilchips:125, potato:500, rice:150, pasta:150, couscous:150, oats:120, bread:200, roll:180, wrap:186, ricecake:48, corncake:48, zwieback:50,
   chicken:250, turkey:250, pork:250, beef:250, steak:200, salmon:250,
   fries:300, roesti:250, wedges:300, kroketten:250, gnocchi:400, wgnocchi:400, spaetzle:150, raclette:80, ketchup:40, mayo:20, sriracha:15, srirachamayo:30,
   tomsauce5:250, arrabbiata:250, passata:300, pesto:40, coconut:150, kidney:200, corn:150, shrimp:250, tofu:250, skyr:350, topfen:350, greekyog:350, cottage:300,
@@ -2415,6 +2416,8 @@ const MEALS = {
                how:'Pulver zu Hause in den Shaker. Auf Arbeit mit 400 bis 500 ml kaltem Wasser auffüllen und schütteln.'},
   wheyshake:  {n:'Protein-Shake', icon:'drop', items:[['whey',30,'P','core']],
                how:'Pulver zu Hause in den Shaker. Auf Arbeit mit Wasser oder Milch auffüllen und schütteln.'},
+  gapchips:   {n:'Linsenchips', icon:'bowl-food', items:[['lentilchips',60,'C','main']], how:'Einfach aus der Packung, schnelle Kalorien mit etwas Eiweiß.'},
+  gapcorn:    {n:'Maiswaffeln mit Erdnussmus und Honig', icon:'bread', items:[['corncake',40,'C','main'],['pb',20,'F'],['honey',15,'C']], how:'Maiswaffeln mit Erdnussmus bestreichen und Honig darüber.'},
   gapsnack:   {n:'{0n} mit {1d} und {2d}', icon:'bread', items:[['bread',100,'C','main'],['pb',20,'F'],['honey',20,'C']],
                how:'Extra-Snack, weil dir sonst heute noch Kalorien fehlen. Die Menge ist schon passend gerechnet.'},
   breadhoney: {n:'{0n} mit {1d}, dazu {2n}', icon:'bread', items:[['bread',100,'C','main'],['honey',20,'C','main'],['banana',120,0]],
@@ -3695,7 +3698,17 @@ function gapSnack(plan, rem) {
   if (had && meals.gapx.at) t = toMin(meals.gapx.at);
   if (t > 22 * 60 + 30 && !had) return false;
   t = Math.min(t, 23 * 60);
-  const m = resolveMeal('gapsnack', S.prefs && S.prefs.taste, new Set()); if (!m) return false;
+  // Abwechslung: nichts, was heute schon woanders drin ist (z. B. kein zweites Mal Brot), am liebsten schnelle Kalorien wie Linsenchips
+  const usedNow = new Set(), grpOf = f => (FOODS[f] && FOODS[f].grp === 'bread') ? 'bread' : f;
+  for (const x of plan.slots) for (const i of ((meals[x.id] && meals[x.id].items) || x.items || [])) usedNow.add(grpOf(i.food || i[0]));
+  let m = null;
+  if (had && meals.gapx.key && MEALS[meals.gapx.key]) m = resolveMeal(meals.gapx.key, S.prefs && S.prefs.taste, new Set());
+  for (const k of ['gapchips', 'gapcorn', 'gapsnack']) {
+    if (m) break;
+    const c = resolveMeal(k, S.prefs && S.prefs.taste, new Set()); if (!c) continue;
+    if (!usedNow.has(grpOf(c.items[0][0])) || k === 'gapsnack') m = c;
+  }
+  if (!m) return false;
   const items = scaleMeal(m, { P: 1, C: 1, F: 1 }), sl = { id: 'gapx', label: 'Extra-Snack', t, time: toHHMM(t), atWork: false, meal: m, key: m.key || 'gapsnack', spec: { pref: 'gapsnack', pool: 'carbs' }, items, tot: sumItems(items) };
   plan.slots.push(sl); plan.slots.sort((a, b) => a.t - b.t);
   return true;
