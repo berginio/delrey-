@@ -411,6 +411,63 @@
     "from": "spaghetti",
     "meal": "reisfleisch"
    }
+  },
+  {
+   "id": "2026-12-14-tick-isoclear",
+   "d": "2026-12-14!tick",
+   "tick": {
+    "names": [
+     [
+      "isoshake",
+      "isoclear"
+     ]
+    ],
+    "set": {
+     "banana": 0,
+     "corncake": 0,
+     "apple": 0,
+     "bread": 0
+    }
+   }
+  },
+  {
+   "id": "2026-12-14-kantine-wings",
+   "d": "2026-12-14",
+   "code": "DR+ 6 Chicken Wings (Kantine) | 540 kcal | E 46 | KH 6 | F 37 | 10:30"
+  },
+  {
+   "id": "2026-12-14-kantine-suppe",
+   "d": "2026-12-14",
+   "extra": true,
+   "code": "DR+ Frittatensuppe (Kantine) | 150 kcal | E 7 | KH 13 | F 7 | 10:30"
+  },
+  {
+   "id": "2026-12-14-kantine-brot",
+   "d": "2026-12-14",
+   "extra": true,
+   "code": "DR+ 2 Scheiben Brot (Kantine) | 230 kcal | E 7 | KH 45 | F 2 | 10:30"
+  },
+  {
+   "id": "2026-12-14-tick-zander",
+   "d": "2026-12-14!tick",
+   "tick": {
+    "names": [
+     [
+      "burgerbowl",
+      "burger"
+     ]
+    ],
+    "set": {
+     "beef": 0,
+     "cheese": 0,
+     "salad": 0,
+     "tomato": 0,
+     "zander": 180,
+     "potato": 200,
+     "rice": 60,
+     "oil": 10
+    }
+   }
   }
  ]
 }
