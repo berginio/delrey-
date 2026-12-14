@@ -468,6 +468,28 @@
      "oil": 10
     }
    }
+  },
+  {
+   "id": "2026-12-14-zander-redo",
+   "d": "2026-12-14!tick",
+   "tick": {
+    "names": [
+     [
+      "burgerbowl",
+      "burger",
+      "zander"
+     ]
+    ],
+    "redo": true,
+    "only": true,
+    "n": "Zanderfilet mit Erdäpfeln und Reis",
+    "set": {
+     "zander": 180,
+     "potato": 200,
+     "rice": 60,
+     "oil": 10
+    }
+   }
   }
  ]
 }
