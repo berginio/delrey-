@@ -6638,7 +6638,7 @@ async function inboxCheck(force) {
       let sl = null;
       for (const alt of [].concat(name)) {
         const q = nm(alt);
-        sl = todayPlan.slots.find(s => !ids.includes(s.id) && !(meals[s.id] && meals[s.id].state === 'eaten') && s.meal &&
+        sl = todayPlan.slots.find(s => !ids.includes(s.id) && (it.tick.redo || !(meals[s.id] && meals[s.id].state === 'eaten')) && s.meal &&
           (nm(s.key).includes(q) || nm(s.meal.n).includes(q) || (s.items || []).some(i => nm((FOODS[i.food] || {}).n).includes(q))));
         if (sl) break;
       }
@@ -6647,7 +6647,10 @@ async function inboxCheck(force) {
     // beim Abhaken anpassen: "swap": { bread: "wholetoast" } tauscht eine Zutat, "set": { wholetoast: 140, apple: 0 } setzt Gramm (0 = weggelassen)
     // "as": "burgerbowl" = statt der geplanten Mahlzeit ein anderes Gericht, gleich viele Kalorien wie geplant
     const tweak = (snap, t) => {
-      if (!t || (!t.swap && !t.set && !t.as)) return snap;
+      if (!t || (!t.swap && !t.set && !t.as && !t.n)) return snap;
+      // "only": nur die Zutaten aus "set" (alles Geplante fällt weg), "n": neuer Name, damit man sieht, was es wirklich war
+      if (t.only) snap = { ...snap, items: [] };
+      if (t.n) snap = { ...snap, n: String(t.n), key: t.as || 'custom' };
       if (t.as && MEALS[t.as]) {
         const m = resolveMeal(t.as, S.prefs && S.prefs.taste, new Set());
         if (m) { let it = m.items.map(([food, g]) => ({ food, g })); const k0 = sumItems(it).kcal || 1, f = (snap.tot.kcal || k0) / k0; it = it.map(i => ({ ...i, g: Math.max(5, Math.round(i.g * f / 5) * 5) })); snap = { ...snap, items: it, n: m.n, key: t.as }; }
