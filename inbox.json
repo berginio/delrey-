@@ -490,6 +490,17 @@
      "oil": 10
     }
    }
+  },
+  {
+   "id": "2026-12-15-kantine-butterchicken",
+   "d": "2026-12-15",
+   "code": "DR+ Butter Chicken mit Reis (Kantine) | 835 kcal | E 58 | KH 67 | F 37 | 10:30"
+  },
+  {
+   "id": "2026-12-15-kantine-laugen",
+   "d": "2026-12-15",
+   "extra": true,
+   "code": "DR+ Laugenweckerl mit Sesam (Kantine) | 270 kcal | E 8 | KH 48 | F 5 | 10:30"
   }
  ]
 }
