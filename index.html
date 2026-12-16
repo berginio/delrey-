@@ -2238,6 +2238,7 @@ const FOODS = {
   oats:     {n:'Haferflocken', nom:'Haferflocken', dat:'Haferflocken', kcal:372, p:13.5, c:58.7, f:7.0, fib:10, cat:'vorrat', grp:'oats', pack:500, packLabel:'500-g-Packung', stock:true, raw:true},
   ricecake: {n:'Reiswaffeln', nom:'Reiswaffeln', dat:'Reiswaffeln', kcal:387, p:8, c:81, f:3, fib:3, cat:'vorrat', grp:'crisp', pack:100, packLabel:'100-g-Packung', stock:true, piece:8, pn:['Reiswaffel','Reiswaffeln']},
   lentilchips: {n:'Linsenchips', nom:'Linsenchips', dat:'Linsenchips', kcal:455, p:14, c:60, f:16, fib:7, cat:'vorrat', grp:'crisp', pack:90, packLabel:'90-g-Packung', stock:true},
+  mozzasticks: {n:'Back-Mozzarella-Sticks mit Dip (SPAR)', nom:'Mozzarella-Sticks', dat:'Mozzarella-Sticks', kcal:304, p:11, c:26, f:17, fib:1.5, cat:'tk', grp:'snack', pack:300, packLabel:'300-g-Packung (14 Sticks + 2 Dips)', stock:true},
   corncake: {n:'Maiswaffeln', nom:'Maiswaffeln', dat:'Maiswaffeln', kcal:383, p:8, c:79, f:3, fib:5, cat:'vorrat', grp:'crisp', pack:120, packLabel:'120-g-Packung', stock:true, piece:8, pn:['Maiswaffel','Maiswaffeln']},
   zwieback: {n:'Zwieback', nom:'Zwieback', dat:'Zwieback', kcal:410, p:11, c:72, f:6, fib:4, cat:'vorrat', grp:'crisp', pack:225, packLabel:'225-g-Packung', stock:true, piece:10, pn:['Zwieback','Zwieback']},
   // Gemüse (für alle, die es mögen; wer es ausschließt, bekommt es nie)
@@ -6602,6 +6603,8 @@ async function inboxCheck(force) {
       const R = it.replan, M = MEALS[R.meal], src = Array.isArray(R.items) ? R.items : M.items.map(([k, g]) => ({ k, g }));
       const plan = { n: R.n || (M && !/\{/.test(M.n) ? M.n : 'Eingeplantes Gericht'), items: src.filter(x => FOODS[x.k] && +x.g > 0).map(x => ({ k: x.k, g: Math.round(+x.g) })) };
       if (!plan.items.length) continue;
+      // "add": true = nichts ersetzen, sondern zur genannten Mahlzeit dazu (gleiche Uhrzeit), z. B. Mozzarella-Sticks zum Abendessen
+      if (R.add) { const to = todayPlan.slots.find(s => s.id === R.to || nm(s.key).includes(nm(R.to || ''))); pe[S.today] = (pe[S.today] || []).concat({ id: 'px' + Date.now().toString(36), t: R.t || (to && to.time) || '19:00', ...plan }); hit++; continue; }
       const q = nm(R.from || '');
       // passt mehreres, zuerst das zur genannten Uhrzeit, dann das von dir selbst eingeplante
       const cands = q ? todayPlan.slots.filter(s => s.meal && !meals[s.id] && (nm(s.meal.n).includes(q) || nm(s.key).includes(q) || (s.items || []).some(i => nm((FOODS[i.food] || {}).n).includes(q)))) : [];
