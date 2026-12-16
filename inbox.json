@@ -501,6 +501,23 @@
    "d": "2026-12-15",
    "extra": true,
    "code": "DR+ Laugenweckerl mit Sesam (Kantine) | 270 kcal | E 8 | KH 48 | F 5 | 10:30"
+  },
+  {
+   "id": "2026-12-16-kaeseweckerl",
+   "d": "2026-12-16",
+   "extra": true,
+   "code": "DR+ Käseweckerl mit Käse und Butter | 450 kcal | E 20 | KH 34 | F 26 | 08:00"
+  },
+  {
+   "id": "2026-12-16-kantine-wings",
+   "d": "2026-12-16",
+   "code": "DR+ 6 Chicken Wings (Kantine) | 540 kcal | E 46 | KH 6 | F 37 | 10:30"
+  },
+  {
+   "id": "2026-12-16-kantine-laugen",
+   "d": "2026-12-16",
+   "extra": true,
+   "code": "DR+ Laugenweckerl (Kantine) | 270 kcal | E 8 | KH 48 | F 5 | 10:30"
   }
  ]
 }
