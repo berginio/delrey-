@@ -518,6 +518,21 @@
    "d": "2026-12-16",
    "extra": true,
    "code": "DR+ Laugenweckerl (Kantine) | 270 kcal | E 8 | KH 48 | F 5 | 10:30"
+  },
+  {
+   "id": "2026-12-16-add-mozzasticks",
+   "d": "2026-12-16!replan",
+   "replan": {
+    "add": true,
+    "to": "dinner",
+    "n": "Mozzarella-Sticks mit Dip",
+    "items": [
+     {
+      "k": "mozzasticks",
+      "g": 150
+     }
+    ]
+   }
   }
  ]
 }
