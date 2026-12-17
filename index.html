@@ -359,9 +359,10 @@ details.how p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 .pc-more .chip .ico{width:12px;height:12px}
 /* große Karte */
 .pc-st:empty{display:none}
-.pcard.hero .pc-sum{padding:12px 16px 14px;gap:8px}
-.pcard.hero .pc-img{width:140px;height:140px;filter:drop-shadow(0 16px 16px rgb(0 0 0 / .4))}
-.pcard.hero .pc-name{font-size:21px;font-weight:600;letter-spacing:-.015em;min-height:0}
+.pcard.hero .pc-sum{padding:10px 14px 12px;gap:6px}
+.pcard.hero .pc-img{width:88px;height:88px;filter:drop-shadow(0 12px 12px rgb(0 0 0 / .4))}
+.pcard.hero .pc-ic{width:88px;height:88px;border-radius:50%}
+.pcard.hero .pc-name{font-size:19px;font-weight:600;letter-spacing:-.015em;min-height:0}
 .pcard.hero .pc-st{width:46px;height:46px;top:12px;right:12px;background:var(--ink);color:var(--bg)}
 .pcard.hero .pc-st .ico{width:20px;height:20px}
 .pcard.hero .pc-tag{font-size:12.5px;padding:6px 12px}
@@ -2111,6 +2112,10 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 .otile{padding:10px 12px 8px}
 .otiles{gap:8px}
 #fortBody{gap:8px}
+/* aus dem Chat übernommen: Plus mittig, weiches Ausblenden über der Leiste */
+#v-plan .plan-head > .btn[data-act="ev-new"]{display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:0!important;width:44px;height:44px;line-height:0!important}
+#v-plan .plan-head > .btn[data-act="ev-new"] .ico{margin:0!important;vertical-align:0}
+.tabbar::before{content:"";position:absolute;left:0;right:0;bottom:0;top:-30px;z-index:-1;pointer-events:none;background-color:var(--bg);background-image:var(--appbg,none);background-size:100% 100vh;background-position:50% 100%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(to bottom,transparent 0,rgb(0 0 0 / .55) 26px,#000 58px);mask-image:linear-gradient(to bottom,transparent 0,rgb(0 0 0 / .55) 26px,#000 58px)}
 :root[data-tabn="heute"] .app,:root[data-tabn="fort"] .app{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 </style>
 <script>(function(){var d=document.documentElement,u='apple',t='blue',m='';try{localStorage.removeItem('np:ui2');m=localStorage.getItem('np:theme')||'';var p=JSON.parse(localStorage.getItem('np:profile')||'null');if(p&&p.tint)t=p.tint;}catch(e){}d.dataset.ui=u;d.dataset.tint=t;if(m==='light'||m==='dark')d.dataset.theme=m;})();</script>
