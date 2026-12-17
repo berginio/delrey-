@@ -316,6 +316,62 @@ details.how p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 .tlp .tl-item.meal.sw-go.sw-skip::after{background:#64748b;color:#fff}
 .sw-hint{display:flex;gap:9px;align-items:center;margin:2px 0 10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:13px;color:var(--ink);line-height:1.35}
 .sw-hint .ico{width:22px;height:22px;flex:none;color:var(--accent)}
+/* ---------- Plan im Stil einer Rezept-App: große Karte „Als Nächstes“, darunter Kacheln in zwei Spalten ---------- */
+#dayChips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}
+#dayChips::-webkit-scrollbar{display:none}
+#dayChips .dchip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;min-width:0;font-size:14.5px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:var(--cardbg,var(--surface));box-shadow:0 6px 18px -14px rgb(0 0 0 / .5)}
+#dayChips .dchip small{font-size:12px}
+#dayChips .dchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#dayChips .dchip[aria-pressed="true"] :is(.ico,small){color:var(--bg)}
+#dayChips .dchip.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pl-wrap{display:flex;flex-direction:column;gap:10px}
+.pl-sec{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 0}
+.pl-sec h3{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.pl-sec .muted{font-size:13.5px}
+.pl-hint{margin:2px 2px 0;text-align:center}
+.pgrid::before,.pl-hero::before{display:none}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;list-style:none}
+.pl-hero{margin:0;padding:0;list-style:none}
+.pgrid > li:not(.pcard),.pgrid > .pcard:has(details[open]){grid-column:1 / -1}
+.pgrid > li:not(.pcard){padding:4px 0}
+.tlp .tl-item.pcard{display:block;padding:0;position:relative}
+.tl-item.pcard .tl-body{border-radius:26px;padding:0;overflow:hidden;height:100%}
+.pc-sum{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 12px 14px;gap:8px;list-style:none;cursor:pointer}
+.pc-sum::-webkit-details-marker{display:none}
+.pc-tag{align-self:flex-start;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted);max-width:calc(100% - 44px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-st{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink);box-shadow:0 4px 12px -6px rgb(0 0 0 / .4)}
+.pc-st .ico{width:17px;height:17px}
+.rot45{transform:rotate(-45deg)}
+.pc-pic{display:grid;place-items:center;margin-top:2px}
+.pc-img{width:112px;height:112px;border-radius:50%;object-fit:cover;transform:scale(1);box-shadow:0 16px 26px -14px rgb(0 0 0 / .65);background:#1b2130}
+.pc-ic{display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 32%,transparent),color-mix(in srgb,var(--accent2) 12%,transparent));color:var(--accent)}
+.pc-ic .ico{width:40px;height:40px}
+.pc-name{font-size:15.5px;font-weight:600;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;min-height:2.44em}
+.pc-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pc-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted);font-variant-numeric:tabular-nums}
+.pc-chip .ico{width:13px;height:13px}
+.pc-chip .tl-time{padding:0 !important;font:inherit !important;color:inherit !important}
+.pc-more{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.pc-more .chip{font-size:11px;padding:2px 8px}
+.pc-more .chip .ico{width:12px;height:12px}
+/* große Karte */
+.pcard.hero .pc-sum{padding:16px 16px 20px;gap:10px}
+.pcard.hero .pc-img{width:190px;height:190px;box-shadow:0 26px 40px -20px rgb(0 0 0 / .7)}
+.pcard.hero .pc-name{font-size:24px;font-weight:600;letter-spacing:-.015em;min-height:0}
+.pcard.hero .pc-st{width:46px;height:46px;top:12px;right:12px;background:var(--ink);color:var(--bg)}
+.pcard.hero .pc-st .ico{width:20px;height:20px}
+.pcard.hero .pc-tag{font-size:12.5px;padding:6px 12px}
+.pcard .pbody{padding:2px 14px 12px;text-align:left}
+.pcard .pbody > .pc-macs{display:none}
+.pcard .pbody > .tl-mac{margin:6px 0 4px}
+.pcard .tl-acts{padding:0 12px 14px;margin-top:0;justify-content:center}
+.pcard .prow:not([open]) ~ .tl-acts{display:none}
+.pcard.eaten .pc-img{filter:saturate(.7) brightness(.85)}
+.pcard.eaten .pc-st{background:#22c55e;color:#fff}
+.pcard.skipped .pc-img,.pcard.skipped .pc-ic{filter:grayscale(1);opacity:.4}
+.pcard.skipped .pc-name{color:var(--muted);text-decoration:line-through}
+/* Wischen auf den Kacheln */
+.tlp .tl-item.pcard.swiping::after{position:absolute;inset:0;border-radius:26px;grid-area:auto}
 .tl-acts button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center}
 .tl-acts button .ico{width:14px;height:14px}
 .tl-now{display:grid;grid-template-columns:46px 26px 1fr;align-items:center;height:22px}
@@ -4528,7 +4584,7 @@ function planDayList(p, R, isToday) {
   let nextId = null;
   if (isToday) { const skipIds = new Set(R.open.filter(o => o.skip).map(o => o.id)); const nx = p.slots.find(s => !meals[s.id] && s.t >= now - 45 && !skipIds.has(s.id)); nextId = nx ? nx.id : null; }
   const nowRow = `<li class="tl-now" aria-label="Jetzt"><span>${toHHMM(now)}</span><i></i><b></b></li>`;
-  let html = isToday ? trainSkippedRow() : '', nowDone = !isToday;
+  let html = isToday ? trainSkippedRow() : '', nowDone = !isToday, heroHtml = '';
   for (const r of rows) {
     if (!nowDone && r.t > now) { html += nowRow; nowDone = true; }
     if (r.kind === 'event') {
@@ -4586,20 +4642,33 @@ function planDayList(p, R, isToday) {
     const thumb = img ? `<img class="tl-img" src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="tl-ic">${icon(dish ? 'fork-knife' : s.buy ? 'storefront' : s.key === 'kantine' ? 'briefcase' : (s.meal.icon || 'fork-knife'))}</span>`;
     const macs = state === 'skipped' ? `<span class="tl-kcal">ausgelassen</span>`
       : `<span class="tl-kcal"><b>${fmt(tot.kcal)}</b> kcal${icon('caret-down', 'pcar')}</span><span class="tl-mac"><span><b>${fmt(tot.p)}</b>Eiweiß</span><span><b>${fmt(tot.c)}</b>KH</span><span><b>${fmt(tot.f)}</b>Fett</span></span>`;
-    html += `<li class="tl-item meal ${state} ${isNext ? 'nx' : ''} ${state === 'open' ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${s.t}" data-slot="${s.id}"><span class="tl-time">${s.time}</span><span class="tl-dot"></span><div class="tl-meta">${chips}</div>
-      <div class="tl-body"><details class="prow" data-row="${key}" ${open ? 'open' : ''}><summary class="tl-card ${img ? 'has-img' : ''}">${thumb}<div class="tl-info">
-        <span class="tl-name">${dish ? esc(dish) : s.buy ? 'Unterwegs kaufen' : esc(st && st.state === 'eaten' && st.n ? st.n : s.meal.n)}</span>${macs}</div></summary><div class="pbody">${body}</div></details>
+    const mname = dish ? esc(dish) : s.buy ? 'Unterwegs kaufen' : esc(st && st.state === 'eaten' && st.n ? st.n : s.meal.n);
+    const stIc = state === 'eaten' ? icon('check') : state === 'skipped' ? icon('x') : icon('arrow-right', 'rot45');
+    const pcImg = img ? `<img class="pc-img" src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="pc-img pc-ic">${icon(s.buy ? 'storefront' : s.key === 'kantine' ? 'briefcase' : (s.meal.icon || 'fork-knife'))}</span>`;
+    const extraChips = chips.replace(/<span>[^<]*<\/span>/, '').replace(/<span class="chip nxc">.*?<\/span>/, '');
+    const card = `<li class="tl-item meal pcard ${state} ${isNext ? 'nx hero' : ''} ${state === 'open' ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${s.t}" data-slot="${s.id}">
+      <div class="tl-body"><details class="prow" data-row="${key}" ${open && !isNext ? 'open' : ''}><summary class="pc-sum">
+        <span class="pc-tag">${esc(s.label)}</span><span class="pc-st" aria-hidden="true">${stIc}</span>
+        <span class="pc-pic">${pcImg}</span>
+        <span class="tl-name pc-name">${mname}</span>
+        <span class="pc-chips"><span class="pc-chip">${icon('clock')}<span class="tl-time">${s.time}</span></span><span class="pc-chip">${state === 'skipped' ? 'ausgelassen' : fmt(tot.kcal) + ' kcal'}</span>${isNext && state !== 'skipped' ? `<span class="pc-chip">${fmt(tot.p)} g Eiweiß</span>` : ''}</span>
+        ${extraChips.trim() ? `<span class="pc-more">${extraChips}</span>` : ''}
+      </summary><div class="pbody">${state === 'skipped' ? '' : macs.replace('tl-kcal', 'tl-kcal pc-macs')}${body}</div></details>
         ${acts || mvAct ? `<div class="tl-acts">${acts}${mvAct}</div>` : ''}${isToday && state === 'open' && s.key === 'kantine' ? kantineMenuHtml(s.id) : ''}</div></li>`;
+    if (isNext) heroHtml = card; else html += card;
   }
   if (!nowDone) html += nowRow;
   const eatenN = p.slots.filter(s => meals[s.id] && meals[s.id].state === 'eaten').length;
   const pastN = isToday ? pastOpen().length : 0;
-  return `<div class="card"><div class="spread" style="margin-bottom:6px"><h3>${isToday ? 'Dein Tag' : 'Ablauf'}</h3><span class="muted num" style="font-size:13px">${isToday ? `${eatenN} von ${p.slots.length} gegessen` : `${p.slots.length} Mahlzeiten · tipp für Rezept`}</span></div>
-    <p class="tl-movehint" style="margin:0 0 8px">Mahlzeiten und Training lange drücken und ziehen, um sie zu verschieben.</p>
+  // Aufbau wie eine Rezept-App: oben „Als Nächstes“ groß, darunter der Tag als Kacheln in zwei Spalten
+  return `<div class="pl-wrap">
     ${pastN >= 2 ? `<button class="btn soft past-all" data-act="eat-past">${icon('check')}Alles bis jetzt wie geplant gegessen (${pastN})</button>` : ''}
     ${isToday && !swHintSeen() ? `<p class="sw-hint">${icon('arrow-right')}<span>Nach <b>rechts wischen</b> = gegessen, nach <b>links</b> = ausgelassen. Antippen für Mengen und Rezept.</span></p>` : ''}
-    <ol class="tl tlp">${html}</ol>
-    ${isToday ? `<button class="btn soft" data-act="track-open" style="width:100%;margin-top:12px">${icon('plus')}Essen eintragen</button>` : ''}</div>`;
+    ${heroHtml ? `<div class="pl-sec"><h3>Als Nächstes</h3></div><ol class="tlp pl-hero">${heroHtml}</ol>` : ''}
+    <div class="pl-sec"><h3>${isToday ? 'Dein Tag' : 'Ablauf'}</h3><span class="muted num">${isToday ? `${eatenN} von ${p.slots.length} gegessen` : `${p.slots.length} Mahlzeiten`}</span></div>
+    <ol class="tl tlp pgrid">${html}</ol>
+    <p class="tl-movehint pl-hint">Lange drücken und ziehen verschiebt die Uhrzeit.</p>
+    ${isToday ? `<button class="btn soft" data-act="track-open" style="width:100%;margin-top:4px">${icon('plus')}Essen eintragen</button>` : ''}</div>`;
 }
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.classList && d.classList.contains('prow')) S.rowOpen[d.dataset.row] = d.open; if (d && d.classList && d.classList.contains('gex')) S.gxOpen[d.dataset.gxr] = d.open; }, true);
 
@@ -10796,7 +10865,7 @@ function mealMoveSet(iso, slot, hhmm) {
   const start = (x, y, target) => {
     const li = target && target.closest && target.closest('.tlp .tl-item.meal.open');
     if (!li || target.closest('button, a, input, select, textarea, .pbody')) return;
-    W = { li, x0: x, y0: y, dx: 0, dir: 0, body: li.querySelector('.tl-body'), th: Math.min(110, li.offsetWidth * 0.28) };
+    W = { li, x0: x, y0: y, dx: 0, dir: 0, body: li.querySelector('.tl-body'), th: Math.max(80, Math.min(110, li.offsetWidth * 0.28)) };
   };
   const move = (x, y, ev) => {
     if (!W) return;
