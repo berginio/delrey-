@@ -358,9 +358,10 @@ details.how p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 .pc-more .chip{font-size:11px;padding:2px 8px}
 .pc-more .chip .ico{width:12px;height:12px}
 /* große Karte */
-.pcard.hero .pc-sum{padding:16px 16px 20px;gap:10px}
-.pcard.hero .pc-img{width:200px;height:200px;filter:drop-shadow(0 22px 22px rgb(0 0 0 / .4))}
-.pcard.hero .pc-name{font-size:24px;font-weight:600;letter-spacing:-.015em;min-height:0}
+.pc-st:empty{display:none}
+.pcard.hero .pc-sum{padding:12px 16px 14px;gap:8px}
+.pcard.hero .pc-img{width:140px;height:140px;filter:drop-shadow(0 16px 16px rgb(0 0 0 / .4))}
+.pcard.hero .pc-name{font-size:21px;font-weight:600;letter-spacing:-.015em;min-height:0}
 .pcard.hero .pc-st{width:46px;height:46px;top:12px;right:12px;background:var(--ink);color:var(--bg)}
 .pcard.hero .pc-st .ico{width:20px;height:20px}
 .pcard.hero .pc-tag{font-size:12.5px;padding:6px 12px}
@@ -4721,7 +4722,7 @@ function planDayList(p, R, isToday) {
     const macs = state === 'skipped' ? `<span class="tl-kcal">ausgelassen</span>`
       : `<span class="tl-kcal"><b>${fmt(tot.kcal)}</b> kcal${icon('caret-down', 'pcar')}</span><span class="tl-mac"><span><b>${fmt(tot.p)}</b>Eiweiß</span><span><b>${fmt(tot.c)}</b>KH</span><span><b>${fmt(tot.f)}</b>Fett</span></span>`;
     const mname = dish ? esc(dish) : s.buy ? 'Unterwegs kaufen' : esc(st && st.state === 'eaten' && st.n ? st.n : s.meal.n);
-    const stIc = state === 'eaten' ? icon('check') : state === 'skipped' ? icon('x') : icon('arrow-right', 'rot45');
+    const stIc = state === 'eaten' ? icon('check') : state === 'skipped' ? icon('x') : '';
     const pcImg = img ? `<img class="pc-img" src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="pc-img pc-ic">${icon(s.buy ? 'storefront' : s.key === 'kantine' ? 'briefcase' : (s.meal.icon || 'fork-knife'))}</span>`;
     const extraChips = chips.replace(/<span>[^<]*<\/span>/, '').replace(/<span class="chip nxc">.*?<\/span>/, '');
     const card = `<li class="tl-item meal pcard ${state} ${isNext ? 'nx hero' : ''} ${state === 'open' ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${s.t}" data-slot="${s.id}">
