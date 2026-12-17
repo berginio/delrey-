@@ -533,6 +533,23 @@
      }
     ]
    }
+  },
+  {
+   "id": "2026-12-17-kaeseweckerl",
+   "d": "2026-12-17",
+   "extra": true,
+   "code": "DR+ Käseweckerl | 235 kcal | E 10 | KH 33 | F 7 | 09:00"
+  },
+  {
+   "id": "2026-12-17-kantine-schweinsbraten",
+   "d": "2026-12-17",
+   "code": "DR+ Schweinsbraten mit Knödel und Saft (Kantine) | 727 kcal | E 55 | KH 48 | F 35 | 10:30"
+  },
+  {
+   "id": "2026-12-17-kantine-brot",
+   "d": "2026-12-17",
+   "extra": true,
+   "code": "DR+ 1 Scheibe Brot (Kantine) | 115 kcal | E 4 | KH 23 | F 1 | 10:30"
   }
  ]
 }
