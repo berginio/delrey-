@@ -4207,6 +4207,8 @@ function renderHomeNeu(next) {
     const tt = trainTime(pr, todayPlan.type, new Date()), nm = gym ? (focusShort(f) ? 'Gym: ' + focusShort(f) : 'Gym') : 'Laufen';
     quick.push(`<button class="hq ${done ? 'on' : ''} ${!done && now >= tt + (gym ? 75 : 50) ? 'late' : ''}" data-act="${done ? 'train-undo' : 'train-done'}" aria-pressed="${done}" aria-label="${esc(nm)} erledigt"><span class="hq-c">${icon(done ? 'check' : TYPES[todayPlan.type].icon)}</span><b>${esc(nm)}</b><small>${done ? 'erledigt' : 'offen'}</small><span class="hq-n">${done ? 'erledigt' : toHHMM(tt)}</span></button>`);
   }
+  // Ruhetag: eigene Kachel, damit immer 4 Kacheln da sind
+  else quick.push(`<button class="hq streak rest" data-act="tab" data-tab="plan" aria-label="Heute Ruhetag, zum Plan"><span class="hq-c">${icon(TYPES.rest.icon)}</span><b>Ruhetag</b><small>Erholung</small><span class="hq-n">Erholung</span></button>`);
   { const t = trackStreak(); quick.push(`<button class="hq streak ${t.doneToday ? 'on' : ''}" data-act="tab" data-tab="fort" aria-label="Nährwerte-Serie, ${t.n} Tage"><span class="hq-c">${icon('target')}</span><b>Serie</b><small>${t.doneToday ? 'heute dabei' : 'heute offen'}</small><span class="hq-n">${fmt(t.n)} ${t.n === 1 ? 'Tag' : 'Tage'}${t.n >= 3 ? icon('fire') : ''}</span></button>`); }
   { const q = $('#hnQuick'); if (q) { q.innerHTML = quick.join(''); q.style.setProperty('--n', quick.length); } }
   if (false) {
