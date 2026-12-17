@@ -2016,6 +2016,15 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 :root[data-ui="apple"]:not([data-tabn="heute"]) .top :is(.date,.hello){display:none}
 :root[data-ui="apple"]:not([data-tabn="heute"]) .top{padding-bottom:4px;min-height:0}
 :root[data-ui="apple"]:not([data-tabn="heute"]) .top:not(:has(.hdr-actions > :not([hidden]))){display:none}
+/* Plan: der runde Knopf rechts oben neben „Wochenplan“, damit alles weiter nach oben rutscht */
+.app{position:relative}
+:root[data-ui="apple"][data-tabn="plan"] .top{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;padding:0;z-index:3}
+:root[data-ui="apple"][data-tabn="plan"] .plan-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+:root[data-ui="apple"][data-tabn="plan"] .plan-head > div{display:contents}
+:root[data-ui="apple"][data-tabn="plan"] .plan-head h2.sec{grid-column:1;grid-row:1;margin-top:0}
+:root[data-ui="apple"][data-tabn="plan"] .plan-head .btn{grid-column:2;grid-row:1;margin:0 56px 0 0;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:0;gap:0;display:grid;place-items:center}
+:root[data-ui="apple"][data-tabn="plan"] .plan-head .btn .ico{width:21px;height:21px}
+:root[data-ui="apple"][data-tabn="plan"] .plan-head .sec-sub{grid-column:1 / -1;grid-row:2}
 :root[data-ui="apple"] .view > :first-child h2.sec{font-size:clamp(28px,8.6vw,34px);font-weight:700;line-height:1.1;margin:2px 2px 4px}
 :root[data-ui="apple"] .view > :first-child .sec-sub{font-size:15px}
 /* Zurück wie in iOS: Pfeil und Text oben links */
