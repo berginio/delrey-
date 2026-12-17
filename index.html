@@ -1376,6 +1376,17 @@ div.htile{cursor:default}
 :root:not([data-ui="klassisch"]) #gapCard{order:3}
 :root:not([data-ui="klassisch"]) #hnNow{order:4}
 #hnNow{display:none !important}   /* „Als Nächstes“ steht jetzt groß im Plan */
+/* Startseite auf einen Blick, ohne Scrollen: kompakte Kacheln, keine doppelte Vorschlagsliste */
+#garminCard{display:none !important}
+#v-heute{gap:10px}
+.hn-quick .hq{grid-template-columns:auto minmax(0,1fr);column-gap:9px;row-gap:0;align-items:center;padding:9px 10px}
+.hn-quick .hq-c{grid-row:1 / 3;width:30px;height:30px}
+.hn-quick .hq b{margin-top:0;font-size:14px}
+.hn-quick .hq small{display:none}
+.hn-quick .hq-n{margin-top:0;font-size:13.5px}
+#gapCard .gap-chip{padding:7px 9px 6px}
+#gapCard .gap-chip b{font-size:17px}
+#gapCard .gsugs{margin-top:2px}
 :root:not([data-ui="klassisch"]) #hnList{order:5}
 :root:not([data-ui="klassisch"]) #creaCard{order:6}
 :root:not([data-ui="klassisch"]) #garminCard{order:7}
@@ -9609,7 +9620,7 @@ function renderGap(R, T) {
     html = `<div class="gdone"><span>${icon(over ? 'info' : 'check')}</span><div><b>${over ? `Heute etwa ${fmt(-gap.kcal)} kcal über dem Ziel` : planLeft ? 'Dein Plan deckt den Rest des Tages' : 'Heute ist alles gedeckt'}</b>
       <small>${over ? 'Ein Tag ändert wenig. Morgen einfach normal weiter.' : planLeft ? 'Iss die restlichen Mahlzeiten wie geplant, dann erreichst du alle Ziele.' : 'Eiweiß, Kohlenhydrate, Fett und Kalorien passen.'}</small></div></div>`;
   } else {
-    const chips = [...Object.entries(open).map(([m, g]) => `<div class="gap-chip"><b>${fmt(g)} g</b><small><i style="background:${MAC[m][1]}"></i>${MAC[m][0]}</small></div>`),
+    const chips = [...Object.entries(open).map(([m, g]) => `<div class="gap-chip"><b>${fmt(g)} g</b><small><i style="background:${MAC[m][1]}"></i>${m === 'c' ? 'KH' : MAC[m][0]}</small></div>`),
       kOpen ? `<div class="gap-chip"><b>${fmt(gap.kcal)}</b><small>kcal</small></div>` : ''].join('');
     let budget = Math.max(0, gap.kcal), used = null;
     const order = ['p', 'f', 'c'].filter(m => open[m]);
@@ -9630,9 +9641,8 @@ function renderGap(R, T) {
     const why = gapWhy(open, gap);
     html = `<div class="spread"><h3>Noch offen heute</h3>${planLeft ? `<span class="chip">${icon('calendar-dots')}inkl. Plan</span>` : ''}</div>
       <div class="gap-chips">${chips}</div>
-      ${planLeft ? `<p class="gnote" style="margin-top:-4px">${icon('info')}<span>Deine noch offenen Mahlzeiten sind schon eingerechnet. Das fehlt danach noch.</span></p>` : ''}
-      ${sugs || notes ? `<div class="label" style="margin-bottom:-6px">Damit deckst du es</div>${sugs}${notes}` : ''}
-      ${why ? `<details class="how gwhy" id="gapWhy" ${S.gapWhy ? 'open' : ''}><summary>Was passiert, wenn du es nicht schaffst? ${icon('caret-down')}</summary><ul>${why}</ul><p class="sum">Ein einzelner Tag ändert kaum etwas. Entscheidend ist, dass du über die Woche im Schnitt hinkommst.</p></details>` : ''}`;
+      ${sugs || notes ? `<details class="how gsugs" id="gapSugs" ${S.gapSugs ? 'open' : ''}><summary>Was kann ich noch essen? ${icon('caret-down')}</summary>${sugs}${notes}</details>` : ''}
+      ${false && why ? `<details class="how gwhy" id="gapWhy" ${S.gapWhy ? 'open' : ''}><summary>Was passiert, wenn du es nicht schaffst? ${icon('caret-down')}</summary><ul>${why}</ul><p class="sum">Ein einzelner Tag ändert kaum etwas. Entscheidend ist, dass du über die Woche im Schnitt hinkommst.</p></details>` : ''}`;
   }
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
   // Kachel auf Home
@@ -9648,7 +9658,7 @@ function renderGap(R, T) {
   }
   el.hidden = S.homeOpen !== 'gap';
 }
-document.addEventListener('toggle', e => { if (e.target.id === 'gapWhy') S.gapWhy = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.id === 'gapWhy') S.gapWhy = e.target.open; if (e.target.id === 'gapSugs') S.gapSugs = e.target.open; }, true);
 
 
 /* ================= Termine ================= */
