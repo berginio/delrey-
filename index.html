@@ -2321,6 +2321,8 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 /* Klares Glas statt Milchglas: wenig Unschärfe, leichter Blauton, Lichtkante oben */
 :root[data-tile="glas"]:not(#_):not(#__){--cardbg:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 30%),linear-gradient(165deg,rgba(14,42,120,.34) 0%,rgba(8,26,80,.30) 100%)}
 :root[data-tile="glas"]:not(#_):not(#__) :is(.card,.htile,.tl-item.meal .tl-body,#hnGoal .hn-ch,.hn-quick .hq){-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08),0 14px 30px -18px rgba(4,14,50,.55)!important}
+/* Glas ohne Weichzeichner: was hinter den Kacheln liegt, bleibt scharf */
+:root[data-tile="glas"]:not(#_):not(#__) :is(.card,.htile,.tl-item.meal .tl-body,#hnGoal .hn-ch,.hn-quick .hq,.hn-quick .hq-c,.hn-rings,.card *,.htile *,.tl-body *,.hn-ch *,.hq *){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Schrift in Kacheln mit leichtem Schatten, Nebenschrift kräftiger */
 :root[data-look="aether"]:not([data-tile="sand"],[data-tile="weiss"],[data-tile="pool"]) :is(.card,.htile,.tl-item.meal .tl-body,#hnGoal .hn-ch,.hn-quick .hq){text-shadow:0 1px 2px rgba(4,18,60,.45)}
 :root[data-look="aether"]:not([data-tile="sand"],[data-tile="weiss"],[data-tile="pool"]) :is(.top,.plan-head,h2.sec,.sec-sub,#v-einkauf > p,.view > p){text-shadow:0 1px 3px rgba(4,18,60,.45)}
