@@ -4152,6 +4152,12 @@ function renderHomeNeu(next) {
   const qTile = (act, id, on, late, name, sub, n, lbl) => `<button class="hq ${on ? 'on' : ''} ${late ? 'late' : ''}" data-act="${act}"${id ? ` data-id="${esc(id)}"` : ''} aria-pressed="${on}" aria-label="${esc(lbl)}"><span class="hq-c">${icon('check')}</span><b>${esc(name)}</b><small>${sub}</small><span class="hq-n">${fmt(n)} ${n === 1 ? 'Tag' : 'Tage'}${n > 1 ? icon('fire') : ''}</span></button>`;
   if (pr.creatine === 'on') { const done = !!S.log.creatine, st = creaInfo(); quick.push(qTile(done ? 'crea-today-reset' : 'crea', null, done, !done && now >= 18 * 60, 'Creatin', done ? 'genommen' : `${fmt(+pr.creaDose || 5)} g offen`, st.n, 'Creatin heute genommen')); }
   for (const x of supps) { const at = taken[x.id], si = suppInfo(x); quick.push(qTile('supp', x.id, !!at, !at && now >= 18 * 60, x.n, at ? 'genommen' : 'offen', si.n, `${x.n} heute genommen`)); }
+  // Training heute: zum Abhaken wie Creatin (statt der Karte im Plan)
+  if (todayPlan && todayPlan.type !== 'rest') {
+    const gym = todayPlan.type === 'gym', done = !!S.log.trainDone, f = gym ? dayInfo(pr, new Date()).f : null;
+    const tt = trainTime(pr, todayPlan.type, new Date()), nm = gym ? (focusShort(f) ? 'Gym: ' + focusShort(f) : 'Gym') : 'Laufen';
+    quick.push(`<button class="hq ${done ? 'on' : ''} ${!done && now >= tt + (gym ? 75 : 50) ? 'late' : ''}" data-act="${done ? 'train-undo' : 'train-done'}" aria-pressed="${done}" aria-label="${esc(nm)} erledigt"><span class="hq-c">${icon(done ? 'check' : TYPES[todayPlan.type].icon)}</span><b>${esc(nm)}</b><small>${done ? 'erledigt' : 'offen'}</small><span class="hq-n">${done ? 'erledigt' : toHHMM(tt)}</span></button>`);
+  }
   { const t = trackStreak(); quick.push(`<button class="hq streak ${t.doneToday ? 'on' : ''}" data-act="tab" data-tab="fort" aria-label="Nährwerte-Serie, ${t.n} Tage"><span class="hq-c">${icon('target')}</span><b>Serie</b><small>${t.doneToday ? 'heute dabei' : 'heute offen'}</small><span class="hq-n">${fmt(t.n)} ${t.n === 1 ? 'Tag' : 'Tage'}${t.n >= 3 ? icon('fire') : ''}</span></button>`); }
   { const q = $('#hnQuick'); if (q) { q.innerHTML = quick.join(''); q.style.setProperty('--n', quick.length); } }
   if (false) {
@@ -4599,7 +4605,7 @@ function planDayList(p, R, isToday) {
   let nextId = null;
   if (isToday) { const skipIds = new Set(R.open.filter(o => o.skip).map(o => o.id)); const nx = p.slots.find(s => !meals[s.id] && s.t >= now - 45 && !skipIds.has(s.id)); nextId = nx ? nx.id : null; }
   const nowRow = `<li class="tl-now" aria-label="Jetzt"><span>${toHHMM(now)}</span><i></i><b></b></li>`;
-  let html = '', side = isToday ? trainSkippedRow() : '', heroHtml = '';
+  let html = '', side = '', heroHtml = '';
   for (const r of rows) {
     if (r.kind === 'event') {
       const ev = r.ev, done = isToday && now >= ev.e0;
@@ -4613,6 +4619,7 @@ function planDayList(p, R, isToday) {
       const after = p.slots.find(x => x.t >= r.end);
       const tip = state === 'done' ? 'Erledigt, stark!' : state === 'ask' ? `Warst du ${gym ? 'trainieren' : 'laufen'}?` : state === 'live' ? (gym ? 'Läuft gerade. Genug trinken!' : 'Läuft gerade. Locker bleiben.') : (after ? `Danach: ${esc(after.buy ? 'unterwegs kaufen' : after.meal.n)} um ${after.time}` : (gym ? 'Wasserflasche einpacken' : 'Schuhe raus, Wasser bereit'));
       const moved = S.profile.trainMove && S.profile.trainMove[p.date], canMove = state !== 'done';
+      if (true) continue;   // Training steht jetzt als Abhak-Kachel auf der Startseite
       side += `<li class="tl-item train ${state} ${canMove ? 'tl-drag' : ''}" data-tdate="${p.date}" data-t="${r.t}" data-dur="${r.dur}"><span class="tl-time">${toHHMM(r.t)}</span><span class="tl-dot">${icon(state === 'done' ? 'check' : TYPES[p.type].icon)}</span>
         <div class="tl-body"><div class="tl-head"><span class="tl-name">${gym ? gymTitle(dayInfo(S.profile, new Date(p.date + 'T12:00')).f) : 'Laufen'}</span><span class="tl-kcal">${state === 'live' ? 'jetzt' : state === 'done' ? 'erledigt' : state === 'ask' ? 'vorbei' : 'bis ' + toHHMM(r.end)}</span></div>
         <div class="tl-sub"><span class="chip">${icon('clock')}ca. ${r.dur} min</span>${moved ? `<span class="chip warn">${icon('clock')}verschoben</span>` : ''}<span>${tip}</span></div>${isToday ? trainActs(state, gym) : ''}
