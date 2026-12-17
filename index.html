@@ -306,6 +306,16 @@ details.how p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 .tl-item.meal .tl-acts{padding:0 14px 14px;margin-top:0}
 .tl-item.meal .prow:not([open]) ~ .tl-acts{display:none}
 .tl-item.meal .tl-body > .kmenu{margin:0 14px 14px}
+/* Wischen zum Abhaken */
+.tlp .tl-item.meal .tl-body{position:relative;z-index:1;touch-action:pan-y}
+.tlp .tl-item.meal.swiping .tl-body{background:var(--surface)}
+.tlp .tl-item.meal.swiping::after{grid-area:body;align-self:stretch;border-radius:20px;display:flex;align-items:center;padding:0 24px;font-weight:700;font-size:15px;color:var(--ink);z-index:0;transition:background .15s}
+.tlp .tl-item.meal.sw-eat::after{content:'✓  Gegessen';justify-content:flex-start;background:color-mix(in srgb,#22c55e 28%,var(--surface))}
+.tlp .tl-item.meal.sw-skip::after{content:'Auslassen  ✕';justify-content:flex-end;background:color-mix(in srgb,#94a3b8 30%,var(--surface))}
+.tlp .tl-item.meal.sw-go.sw-eat::after{background:#22c55e;color:#fff}
+.tlp .tl-item.meal.sw-go.sw-skip::after{background:#64748b;color:#fff}
+.sw-hint{display:flex;gap:9px;align-items:center;margin:2px 0 10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:13px;color:var(--ink);line-height:1.35}
+.sw-hint .ico{width:22px;height:22px;flex:none;color:var(--accent)}
 .tl-acts button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center}
 .tl-acts button .ico{width:14px;height:14px}
 .tl-now{display:grid;grid-template-columns:46px 26px 1fr;align-items:center;height:22px}
@@ -4480,6 +4490,7 @@ function planNotes(p, R) {
 /* Fotos der Gerichte (einheitlich: weißer Teller auf dunklem Schiefer) */
 const MEAL_IMGS = new Set(['chickenbox', 'burgerbowl', 'curry', 'bolognese', 'turkeywrap', 'steak', 'gnocchi', 'couscous', 'turkeyrice', 'salmon', 'friedrice', 'geschnetzeltes', 'wraps', 'tunabowl', 'pasta', 'chili', 'ofen', 'porridge', 'eggbread', 'pancakes', 'muesli', 'rollbf', 'skyrbowl', 'skyrbig', 'skyrlate', 'topfen', 'cottagelate', 'overnight', 'shake', 'wheyshake', 'isoshake', 'cottagebread', 'lachsbrot', 'jause', 'coldwrap', 'gapsnack', 'breadhoney', 'breadapple', 'isoapple', 'isobanana', 'prerice', 'prerun', 'kantine']);
 const mealImg = k => k && MEAL_IMGS.has(k) ? `img/meals/${k}.jpg` : null;
+const swHintSeen = () => { try { return localStorage.getItem('np:swHint') === '1'; } catch (e) { return true; } };
 function planDayList(p, R, isToday) {
   const meals = isToday ? (S.log.meals || {}) : {}, now = nowMin(), pr = S.profile;
   const rows = p.slots.map(s => ({ kind: 'slot', t: s.t, s }));
@@ -4559,6 +4570,7 @@ function planDayList(p, R, isToday) {
   return `<div class="card"><div class="spread" style="margin-bottom:6px"><h3>${isToday ? 'Dein Tag' : 'Ablauf'}</h3><span class="muted num" style="font-size:13px">${isToday ? `${eatenN} von ${p.slots.length} gegessen` : `${p.slots.length} Mahlzeiten · tipp für Rezept`}</span></div>
     <p class="tl-movehint" style="margin:0 0 8px">Mahlzeiten und Training lange drücken und ziehen, um sie zu verschieben.</p>
     ${pastN >= 2 ? `<button class="btn soft past-all" data-act="eat-past">${icon('check')}Alles bis jetzt wie geplant gegessen (${pastN})</button>` : ''}
+    ${isToday && !swHintSeen() ? `<p class="sw-hint">${icon('arrow-right')}<span>Nach <b>rechts wischen</b> = gegessen, nach <b>links</b> = ausgelassen. Antippen für Mengen und Rezept.</span></p>` : ''}
     <ol class="tl tlp">${html}</ol>
     ${isToday ? `<button class="btn soft" data-act="track-open" style="width:100%;margin-top:12px">${icon('plus')}Essen eintragen</button>` : ''}</div>`;
 }
@@ -10548,7 +10560,8 @@ function saveEstimate(keepIt) {
 (() => {
   let x0 = null, y0 = 0, t0 = 0;
   const main = $('#views');
-  main.addEventListener('touchstart', e => { if (e.target.closest('.hscroll,input,textarea,select,.spark,.fchart')) { x0 = null; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
+  // Reiter wechseln nur noch über die Leiste unten (Wischen ist jetzt fürs Abhaken im Plan da)
+  main.addEventListener('touchstart', e => { if (true || e.target.closest('.hscroll,input,textarea,select,.spark,.fchart')) { x0 = null; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
   main.addEventListener('touchend', e => {
     if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
     if (Math.abs(dx) > 70 && Math.abs(dy) < 45 && Date.now() - t0 < 600) {
@@ -10747,6 +10760,54 @@ function mealMoveSet(iso, slot, hhmm) {
   document.addEventListener('touchend', () => { if (D) end(); });
   document.addEventListener('touchcancel', () => { if (D && !D.on) reset(); else if (D) end(); });
   document.addEventListener('contextmenu', e => { if (D) e.preventDefault(); });
+})();
+/* ================= Wischen auf Mahlzeiten im Plan: nach rechts = gegessen, nach links = ausgelassen ================= */
+(() => {
+  let W = null, block = 0;
+  document.addEventListener('click', e => { if (e.isTrusted && Date.now() < block) { e.preventDefault(); e.stopPropagation(); } }, true);
+  const clear = li => li.classList.remove('swiping', 'sw-eat', 'sw-skip', 'sw-go');
+  const start = (x, y, target) => {
+    const li = target && target.closest && target.closest('.tlp .tl-item.meal.open');
+    if (!li || target.closest('button, a, input, select, textarea, .pbody')) return;
+    W = { li, x0: x, y0: y, dx: 0, dir: 0, body: li.querySelector('.tl-body'), th: Math.min(110, li.offsetWidth * 0.28) };
+  };
+  const move = (x, y, ev) => {
+    if (!W) return;
+    const dx = x - W.x0, dy = y - W.y0;
+    if (!W.dir) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dy) >= Math.abs(dx)) { W = null; return; }   // senkrecht = ganz normal scrollen
+      W.dir = 1; W.li.classList.add('swiping');
+    }
+    if (ev && ev.cancelable) ev.preventDefault();
+    W.dx = dx; W.body.style.transform = `translateX(${dx}px)`;
+    W.li.classList.toggle('sw-eat', dx > 0); W.li.classList.toggle('sw-skip', dx < 0);
+    const go = Math.abs(dx) > W.th;
+    if (go !== W.li.classList.contains('sw-go')) { W.li.classList.toggle('sw-go', go); if (go) try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} }
+  };
+  const end = () => {
+    if (!W) return;
+    const { li, dx, body, dir, th } = W; W = null;
+    if (!dir) return;
+    block = Date.now() + 450;
+    const btn = li.querySelector(`[data-act="${dx > 0 ? 'eat' : 'skip'}"][data-slot="${li.dataset.slot}"]`);
+    const go = Math.abs(dx) > th && !!btn;
+    body.style.transition = 'transform .2s ease';
+    body.style.transform = go ? `translateX(${dx > 0 ? 115 : -115}%)` : '';
+    setTimeout(() => {
+      body.style.transition = ''; if (!go) { body.style.transform = ''; clear(li); return; }
+      try { localStorage.setItem('np:swHint', '1'); } catch (e) {}
+      btn.click();
+    }, 190);
+  };
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && e.touches.length === 1) start(t.clientX, t.clientY, e.target); }, { passive: true });
+  document.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) move(t.clientX, t.clientY, e); }, { passive: false });
+  document.addEventListener('touchend', end);
+  document.addEventListener('touchcancel', () => { if (W) { W.body.style.transform = ''; clear(W.li); W = null; } });
+  // am Computer mit der Maus genauso
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) start(e.clientX, e.clientY, e.target); });
+  document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && W) move(e.clientX, e.clientY, null); });
+  document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(); });
 })();
 if (/[?&]dbg\b/.test(location.search)) window.__np = { get S() { return S; }, get plan() { return todayPlan; }, get rem() { return todayRem; }, calcTargets, MEALS, FOODS, mealNameOf, rankBadge, RANKS, planDay, planPr, shoppingCycle, addDays, isoDate, computeToday, shopSnapSync, rankCompute, shopAskList, availOn, voiceParse, voiceHandle, Voice, ASR, vMatches, vNear, vSplitWord, vPrompt, vLex, Watch, watchBurnCheck, balanceItems, inboxCheck, planRemaining, Sync, Backup, AppVer };
 })();
