@@ -2573,7 +2573,7 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
       (dd.match(/-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?/g)||[]).forEach(function(q){var a=q.split(','),x=+a[0],y=+a[1];if(x>=0&&x<=400&&y<1300){if(y<top)top=y;if(y>bot)bot=y;}});
       return {d:dd,top:top,amp:Math.max(20,bot-top),y1:g?g.getAttribute('y1'):0,y2:g?g.getAttribute('y2'):900,c0:hx(st[0]&&st[0].getAttribute('stop-color')),c1:hx(st[1]&&st[1].getAttribute('stop-color'))};
     });
-    var L=T.length,Y0=167,B=0.00095,R=1.26,N=26,WH=[255,255,255],last=T[L-1],SH=T[0].top-246;
+    var L=T.length,Y0=-160,B=0.00095,R=1.26,N=26,WH=[255,255,255],last=T[L-1],SH=T[0].top-246;
     var P0=[{y:Y0,c:mx(T[0].c0,WH,.3)}],P1=[{y:Y0,c:mx(T[0].c1,WH,.3)}];
     T.forEach(function(t){P0.push({y:t.top-SH,c:t.c0});P1.push({y:t.top-SH,c:t.c1});});
     P0.push({y:1000,c:mx(last.c0,[8,20,52],.45)});P1.push({y:1000,c:mx(last.c1,[6,14,40],.45)});
