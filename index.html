@@ -4979,7 +4979,7 @@ const MEAL_ART = { chickenbox: 'teriyaki', turkeyrice: 'teriyaki', curry: 'teriy
   cottagebread: 'cottagebread', lachsbrot: 'bread', jause: 'loaf', gapsnack: 'gapsnack', breadhoney: 'breadhoney', breadapple: 'breadapple', isoapple: 'isoapple', isobanana: 'isobanana',
   prerice: 'prerice', prerun: 'prerun', plate: 'plate' };
 const MEAL_IMGS = new Set(Object.keys(MEAL_ART));
-const artUrl = a => `img/dishes/${a}.webp?v=3`;
+const artUrl = a => `img/dishes/${a}.webp?v=4`;
 const mealImg = k => k && MEAL_ART[k] ? artUrl(MEAL_ART[k]) : null;
 /* eigene Gerichte und Einträge: Zeichnung passend zum Namen, sonst leerer Teller */
 const DISH_ART = [[/frittat|suppe|eintopf/, 'soup'], [/erdn(u|ü)ss|n(u|ü)sse\b/, 'peanuts'], [/toast/, 'toast'], [/flesserl|mohn|striezel|zopf/, 'mohn'],
