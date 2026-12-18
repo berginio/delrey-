@@ -323,6 +323,7 @@ details.how p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 /* ---------- Plan im Stil einer Rezept-App: große Karte „Als Nächstes“, darunter Kacheln in zwei Spalten ---------- */
 #dayChips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}
 #dayChips::-webkit-scrollbar{display:none}
+#dayChips{position:relative;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
 #dayChips .dchip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;min-width:0;font-size:14.5px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:var(--cardbg,var(--surface));box-shadow:0 6px 18px -14px rgb(0 0 0 / .5)}
 #dayChips .dchip small{font-size:12px}
 #dayChips .dchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -2249,8 +2250,9 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 /* kleine weiße Pill-Knöpfe */
 :root[data-look="aether"]:not(#_) :is(.btn.ghost,.btn.soft,.btn.sm,.chip,.hdr-info,.daytype,.frange button,.pc-chips > *,#dayChips .dchip,.plan-head .btn){background:var(--ice)!important;color:#0B1E3A!important;border:0!important;box-shadow:0 6px 18px -10px rgba(4,14,40,.6)!important;text-shadow:none}
 :root[data-look="aether"]:not(#_) :is(.btn.ghost,.btn.soft,.btn.sm,.chip,.hdr-info,.daytype,.plan-head .btn,#dayChips .dchip) :is(.ico,span,small,b,em){color:#0B1E3A!important}
-:root[data-look="aether"]:not(#_) #dayChips .dchip.today{background:#07182A!important;outline:1.5px solid var(--ice)}
-:root[data-look="aether"]:not(#_) #dayChips .dchip.today :is(.ico,span,small,b,em){color:#fff!important}
+:root[data-look="aether"]:not(#_) #dayChips .dchip[aria-pressed="true"]{background:#07182A!important;color:#fff!important;outline:1.5px solid var(--ice);outline-offset:-1.5px}
+:root[data-look="aether"]:not(#_) #dayChips .dchip[aria-pressed="true"] :is(.ico,span,small,b,em){color:#fff!important}
+:root[data-look="aether"]:not(#_) #dayChips .dchip.today:not([aria-pressed="true"]){box-shadow:inset 0 0 0 2px #3559E3,0 6px 18px -10px rgba(4,14,40,.6)!important}
 :root[data-look="aether"]:not(#_) .hn-log{background:var(--ice)!important;color:#0B1E3A!important}
 /* Segmente: weiße aktive Pille */
 :root[data-look="aether"] .seg{background:rgba(7,24,42,.45)}
@@ -4896,6 +4898,8 @@ function renderPlan() {
     const hasEv = (S.prefs.events || []).some(e => e.date === isoDate(addDays(base, i)));
     return `<button class="dchip ${i === dow(new Date()) ? 'today' : ''} ${hasEv ? 'hasev' : ''}" data-act="plan-day" data-d="${i}" aria-pressed="${i === S.planDow}" aria-label="${DAYNAMES[i]}, ${TYPES[t].n}${t === 'gym' && focusShort(di.f) ? ': ' + esc(focusShort(di.f)) : ''}">${d}${icon(TYPES[t].icon)}<small>${t === 'gym' && focusShort(di.f) ? esc(focusShort(di.f)) : TYPES[t].short}</small></button>`;
   }).join('');
+  { const dc = $('#dayChips'), sel = dc.querySelector('[aria-pressed="true"]'); // ausgewählten Tag ganz zeigen, nicht halb abgeschnitten
+    if (sel && dc._dow !== S.planDow) { dc._dow = S.planDow; requestAnimationFrame(() => { const l = sel.offsetLeft - 16, r = sel.offsetLeft + sel.offsetWidth - dc.clientWidth + 16; if (dc.scrollLeft > l) dc.scrollLeft = Math.max(0, l); else if (dc.scrollLeft < r) dc.scrollLeft = r; }); } }
   const d = addDays(base, S.planDow), isToday = isoDate(d) === S.today;
   if (isToday && !todayPlan) computeToday();
   const p = isToday ? todayPlan : planDay(d, planPr()), R = isToday ? todayRem : null;
