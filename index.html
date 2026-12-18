@@ -4972,22 +4972,23 @@ function planNotes(p, R) {
   return notes.join('');
 }
 /* Bilder der Gerichte: blaue Zeichnungen (img/dishes) */
-const MEAL_ART = { chickenbox: 'teriyaki', turkeyrice: 'teriyaki', curry: 'teriyaki', chili: 'teriyaki', burgerbowl: 'burgerbowl', bolognese: 'bolognese', pasta: 'bolognese',
-  turkeywrap: 'wrap', wraps: 'wrap', coldwrap: 'wrap', steak: 'fries', ofen: 'fries', salmon: 'fries', gnocchi: 'gnocchi', couscous: 'couscous', tunabowl: 'couscous',
+const MEAL_ART = { chickenbox: 'teriyaki', turkeyrice: 'turkeyrice', curry: 'curry', chili: 'chili', burgerbowl: 'burgerbowl', bolognese: 'bolognese', pasta: 'pasta',
+  turkeywrap: 'wrap', wraps: 'wrapbeef', coldwrap: 'wrap', steak: 'steak', ofen: 'ofen', salmon: 'salmon', gnocchi: 'gnocchi', couscous: 'couscous', tunabowl: 'tunabowl',
   friedrice: 'friedrice', geschnetzeltes: 'geschnetzeltes', kantine: 'geschnetzeltes', porridge: 'porridge', muesli: 'porridge', skyrbig: 'porridge', skyrbowl: 'porridge', overnight: 'porridge',
   eggbread: 'kaese', pancakes: 'pancakes', rollbf: 'mohn', skyrlate: 'topfen', topfen: 'topfen', cottagelate: 'cottagelate', shake: 'shake', wheyshake: 'shaker', isoshake: 'shaker',
   cottagebread: 'cottagebread', lachsbrot: 'bread', jause: 'loaf', gapsnack: 'gapsnack', breadhoney: 'breadhoney', breadapple: 'breadapple', isoapple: 'isoapple', isobanana: 'isobanana',
   prerice: 'prerice', prerun: 'prerun', plate: 'plate' };
 const MEAL_IMGS = new Set(Object.keys(MEAL_ART));
-const artUrl = a => `img/dishes/${a}.webp?v=5`;
+const artUrl = a => `img/dishes/${a}.webp?v=6`;
 const mealImg = k => k && MEAL_ART[k] ? artUrl(MEAL_ART[k]) : null;
 /* eigene Gerichte und Einträge: Zeichnung passend zum Namen, sonst leerer Teller */
 const DISH_ART = [[/frittat|suppe|eintopf/, 'soup'], [/erdn(u|ü)ss|n(u|ü)sse\b/, 'peanuts'], [/toast/, 'toast'], [/flesserl|mohn|striezel|zopf/, 'mohn'],
   [/geschnetzel|sp(ä|ae)tzle/, 'geschnetzeltes'], [/chips/, 'chips'], [/porridge|haferbrei|m(ü|ue)sli|overnight/, 'porridge'], [/burger/, 'burgerbowl'], [/couscous|bulgur/, 'couscous'],
   [/pizza.*salami|salami.*pizza/, 'pizzasalami'], [/pizza/, 'pizzaham'], [/pancake|palatschink|schmarrn/, 'pancakes'], [/gebratene[rn]? reis|fried rice|nasi/, 'friedrice'],
   [/k(ä|ae)se-?(weck|semmel|stang)/, 'kaese'], [/wings|fl(ü|ue)gel/, 'wings'], [/laugen|brezel|breze/, 'loaf'], [/wrap|burrito|tortilla/, 'wrap'],
-  [/kebab|kebap|d(ö|oe)ner|d(ü|ue)r(ü|ue)m|gyros/, 'kebab'], [/brie|camembert/, 'brie'], [/pommes|fries|schnitzel|steak/, 'fries'],
-  [/bolognese|spaghetti|nudel|pasta|penne|lasagne/, 'bolognese'], [/gnocchi/, 'gnocchi'], [/curry|teriyaki|chili|(^|[^a-zä])reis/, 'teriyaki'],
+  [/kebab|kebap|d(ö|oe)ner|d(ü|ue)r(ü|ue)m|gyros/, 'kebab'], [/brie|camembert/, 'brie'], [/pommes|fries|schnitzel/, 'fries'], [/steak/, 'steak'], [/ofenkartoffel|kartoffelspalten|wedges/, 'ofen'],
+  [/lachs(?!brot)|salmon/, 'salmon'], [/thunfisch|poke/, 'tunabowl'], [/curry/, 'curry'], [/chili/, 'chili'], [/penne|frischk(ä|ae)se-?sauce/, 'pasta'],
+  [/bolognese|spaghetti|nudel|pasta|penne|lasagne/, 'bolognese'], [/gnocchi/, 'gnocchi'], [/teriyaki|(^|[^a-zä])reis/, 'teriyaki'],
   [/topfen|skyr|quark|pudding|jog(h)?urt|cottage|h(ü|ue)ttenk(ä|ae)se/, 'topfen'], [/banane/, 'banana'], [/apfel/, 'apple'], [/honig/, 'honey'],
   [/semmel|weckerl|br(ö|oe)tchen|baguette|geb(ä|ae)ck/, 'loaf'], [/brot/, 'bread']];
 function dishImg(name) {
