@@ -1606,6 +1606,37 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 .rkp-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .rkp-body{max-width:520px;margin:0 auto;background:none!important;border:0!important;box-shadow:none!important;padding:0 0 10px!important}
 .rkp-body::after{display:none!important}
+/* Ränge im Glas-Design (blau, Wellen, Glas-Kacheln) */
+:root[data-look="aether"] .rkp{background:radial-gradient(90% 34% at 50% 10%,color-mix(in srgb,var(--rkg) 34%,transparent),transparent 72%)}
+html.rkp-lock body > :not(#rkPage):not(#rkCeleb):not(.aeth-bg){transition:opacity .22s ease}
+:root[data-look="aether"].rkp-lock body > :not(#rkPage):not(#rkCeleb):not(.aeth-bg):not(script):not(style){opacity:0;pointer-events:none}
+:root[data-look="aether"] .rkp-top{background:linear-gradient(180deg,rgba(44,78,216,.94) 0%,rgba(44,78,216,.8) 62%,rgba(44,78,216,0) 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-look="aether"] .rkp-x{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-look="aether"] :is(.rkp .rk-stats div,.rkp .rk-step,.rkp .rk-rules,.rkp .rk-hist,.rkp .rk-spark){background:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 30%),linear-gradient(165deg,rgba(14,42,120,.34) 0%,rgba(8,26,80,.30) 100%);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 30px -18px rgba(4,14,50,.55)}
+:root[data-look="aether"] .rkp .rk-stats div{border-radius:14px;padding:8px 2px}
+:root[data-look="aether"] .rkp .rk-step{border-radius:16px}
+:root[data-look="aether"] .rkp .rk-step.now{background:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.08) 100%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rkg) 90%,#fff),0 0 22px -6px var(--rkg)}
+:root[data-look="aether"] .rkp .rk-step.lock .rk-mini{filter:saturate(.9);opacity:.85}
+:root[data-look="aether"] :is(.rkp .rk-rules,.rkp .rk-hist){border-radius:18px;padding:4px 14px}
+:root[data-look="aether"] .rkp .rk-spark{border-radius:16px;padding:8px 0 0;height:64px}
+:root[data-look="aether"] .rkp .rk-more{border-top:0;padding-top:4px}
+:root[data-look="aether"] .rkp .rk-sub{color:#fff;font-size:13px;margin:18px 2px 8px}
+:root[data-look="aether"] :is(.rk,.rkp,.rkc) .up{color:#BDF5D9}
+:root[data-look="aether"] :is(.rk,.rkp,.rkc) .down{color:#FFC4D2}
+:root[data-look="aether"] .rk-hint{color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:7px 10px;display:inline-block}
+:root[data-look="aether"] .rk-wk{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+:root[data-look="aether"] .rk-bar{background:rgba(255,255,255,.18)}
+:root[data-look="aether"] .rk-bar i{background:linear-gradient(90deg,var(--rk3),#fff);box-shadow:0 0 14px color-mix(in srgb,var(--rkg) 80%,transparent)}
+:root[data-look="aether"] .rk-rays{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0deg 4deg,transparent 4deg 22deg);opacity:.5}
+:root[data-look="aether"] .rk-glow{background:radial-gradient(circle,color-mix(in srgb,var(--rkg) 85%,#fff),transparent 70%)}
+:root[data-look="aether"] .rk-float{filter:drop-shadow(0 6px 10px rgba(5,20,70,.42)) drop-shadow(0 0 9px color-mix(in srgb,var(--rkg) 60%,transparent))}
+:root[data-look="aether"] .rk-stage.lg .rk-float{filter:drop-shadow(0 14px 20px rgba(5,20,70,.45)) drop-shadow(0 0 20px color-mix(in srgb,var(--rkg) 65%,transparent))}
+:root[data-look="aether"] .rkq-b .rk-float{filter:drop-shadow(0 4px 8px rgba(5,20,70,.4)) drop-shadow(0 0 8px color-mix(in srgb,var(--rkg) 55%,transparent))}
+:root[data-look="aether"]:not(#_) .rkq-bar{background:rgba(255,255,255,.18)}
+:root[data-look="aether"]:not(#_) .rkq-bar i{background:linear-gradient(90deg,var(--rk3),#fff);box-shadow:0 0 10px color-mix(in srgb,var(--rkg) 70%,transparent)}
+:root[data-look="aether"] .rkc{background:radial-gradient(70% 50% at 50% 38%,color-mix(in srgb,var(--rkg) 45%,#3A5FE6) 0%,rgba(36,64,200,.97) 70%)}
+:root[data-look="aether"] .rkc-eb{color:#fff;opacity:.85}
+:root[data-look="aether"] .rkc-pop{filter:drop-shadow(0 16px 24px rgba(5,20,70,.45)) drop-shadow(0 0 28px color-mix(in srgb,var(--rkg) 80%,transparent))}
 .rkp .rk-hero{cursor:default}
 .rkp .rk-name{font-size:30px!important}
 .rkp .rk-more{border-top-color:rgb(255 255 255 / .12)}
@@ -10416,15 +10447,15 @@ function stockSub(key, name, pts, o) {
    LP (Liga-Punkte) sammeln sich Tag für Tag an: Training wie geplant, Steigerungen im Gym und beim Laufen,
    Nährwerte getroffen, Creatin genommen. Verpasstes kostet LP, so kann man auch wieder absteigen. */
 const RANKS = [
-  { id: 'iron', n: 'Eisen', d: 50, c: ['#39414e', '#7f8a99', '#d9dfe7'], glow: '#a9b4c3', ray: .16 },
-  { id: 'steel', n: 'Stahl', d: 75, c: ['#24405e', '#6d8fb3', '#e1ecf7'], glow: '#93b8e0', ray: .2 },
-  { id: 'silver', n: 'Silber', d: 100, c: ['#5a6676', '#b7c2cf', '#ffffff'], glow: '#e3ebf6', ray: .26 },
-  { id: 'gold', n: 'Gold', d: 100, c: ['#6f5210', '#d6ad45', '#fff3c6'], glow: '#ffd76a', ray: .32 },
-  { id: 'platinum', n: 'Platin', d: 125, c: ['#155f5a', '#4fc6b9', '#e3fffa'], glow: '#73eddc', ray: .36 },
-  { id: 'sapphire', n: 'Saphir', d: 125, c: ['#132f8f', '#3b78f6', '#d8e6ff'], glow: '#5f9cff', ray: .42 },
-  { id: 'amethyst', n: 'Amethyst', d: 150, c: ['#3c1d86', '#8a5cf2', '#ece3ff'], glow: '#a98bff', ray: .48 },
-  { id: 'ruby', n: 'Rubin', d: 150, c: ['#6e0d2b', '#d92e57', '#ffd5df'], glow: '#ff5f84', ray: .54 },
-  { id: 'olymp', n: 'Olymp', d: 0, c: ['#0b5aa3', '#49bfff', '#ffffff'], glow: '#9fe4ff', ray: .62 },
+  { id: 'iron', n: 'Eisen', d: 50, c: ['#4d5d78', '#9fb0c8', '#eef3fa'], glow: '#c9d6e8', ray: .16 },
+  { id: 'steel', n: 'Stahl', d: 75, c: ['#2d5584', '#86acd8', '#eaf3ff'], glow: '#a9cdf5', ray: .2 },
+  { id: 'silver', n: 'Silber', d: 100, c: ['#6f7f96', '#d3dce8', '#ffffff'], glow: '#ffffff', ray: .26 },
+  { id: 'gold', n: 'Gold', d: 100, c: ['#a27c2c', '#ecd08a', '#fff8e4'], glow: '#ffe7a6', ray: .32 },
+  { id: 'platinum', n: 'Platin', d: 125, c: ['#23877f', '#8fe3d8', '#eefffc'], glow: '#a6f3e9', ray: .36 },
+  { id: 'sapphire', n: 'Saphir', d: 125, c: ['#1f49c4', '#72a0ff', '#e6efff'], glow: '#8fb6ff', ray: .42 },
+  { id: 'amethyst', n: 'Amethyst', d: 150, c: ['#5b3fc4', '#b39dff', '#f3eeff'], glow: '#c8b6ff', ray: .48 },
+  { id: 'ruby', n: 'Rubin', d: 150, c: ['#b8335c', '#ff94b3', '#ffedf3'], glow: '#ffb3c9', ray: .54 },
+  { id: 'olymp', n: 'Olymp', d: 0, c: ['#2f7fd0', '#aee4ff', '#ffffff'], glow: '#d6f2ff', ray: .62 },
 ];
 const ROMAN = ['III', 'II', 'I'];
 const LP_RULE = { beer: -3, done: 14, miss: -10, extra: 5, nutHit: 6, nutHalf: 3, nutLog: 1, nutOld: 3, nutMiss: -4, crea: 3, creaMiss: -3, pr: 10 };
@@ -10532,6 +10563,7 @@ function rankCompute() {
    Alle Ränge teilen dieselbe facettierte Wappenform, damit sie wie eine Familie wirken.
    Mit jedem Rang kommt etwas dazu: Rahmen, Glanz, Klingen, Lorbeer, Flügel, Krone, Stern, Heiligenschein.
    Die Winkel (1 bis 3) zeigen die Stufe III, II, I. lvl 0 = still (Rangleiter), 1 = klein, 2 = groß mit allen Effekten */
+/* Abzeichen im Glas-Stil: heller Glasrahmen, getönter Kristall, weiße Kanten. Schmuck wächst mit dem Rang */
 function rankBadge(t, div, uid, lvl) {
   lvl = lvl === true ? 2 : lvl || 0;
   const R = RANKS[t], [c1, c2, c3] = R.c, u = 'rk' + uid, live = lvl > 0, big = lvl > 1, top = R.id === 'olymp';
@@ -10540,20 +10572,20 @@ function rankBadge(t, div, uid, lvl) {
   const shape = (s, cx = 60, cy = 58) => 'M' + V.map(([x, y]) => P(cx + (x - 60) * s, cy + (y - 59) * s)).join(' L') + ' Z';
   const facets = (s, cx, cy, ops) => V.map((p, i) => { const q = V[(i + 1) % 6], f = ([x, y]) => P(cx + (x - 60) * s, cy + (y - 59) * s);
     return `<path d="M${P(cx, cy)} L${f(p)} L${f(q)} Z" fill="${ops[i] > 0 ? '#fff' : c1}" fill-opacity="${Math.abs(ops[i])}"/>`; }).join('');
-  const shine = t >= 2 ? [.34, .14, -.12, -.28, -.08, .22] : [.16, .06, -.1, -.2, -.06, .1];
-  // Flügel ab Saphir: Federn als schlanke Blätter, nach außen gefächert
+  const W = 'rgba(255,255,255,.92)';
+  const orn = `fill="url(#orn-${u})" stroke="${W}" stroke-width=".9" stroke-linejoin="round"`;
   const nW = [0, 0, 0, 0, 0, 3, 4, 5, 6][t];
   let wings = '';
   if (nW) {
     const feather = (i) => { const a = (192 - i * (52 / Math.max(1, nW - 1))) * Math.PI / 180, L = 31 - i * 2.2 + (top ? 3 : 0), bx = 32, by = 36 + i * (30 / nW);
       const tx = bx + Math.cos(a) * L, ty = by + Math.sin(a) * L, mx = (bx + tx) / 2, my = (by + ty) / 2, w = 8.5, px = -Math.sin(a) * w, py = Math.cos(a) * w;
       return `M${P(bx, by)} Q${P(mx + px, my + py)} ${P(tx, ty)} Q${P(mx - px * .55, my - py * .55)} ${P(bx, by)}Z`; };
-    const one = `<path d="${Array.from({ length: nW }, (_, i) => feather(i)).join('')}" fill="url(#rim-${u})" stroke="${c1}" stroke-width=".9" stroke-linejoin="round"/>`;
+    const one = `<path d="${Array.from({ length: nW }, (_, i) => feather(i)).join('')}" ${orn}/>`;
     wings = `<g class="${live ? 'rk-wing' : ''}">${one}</g><g transform="translate(120 0) scale(-1 1)"><g class="${live ? 'rk-wing' : ''}">${one}</g></g>`;
   }
-  // Klingen ab Gold: zwei kurze Spitzen links und rechts
-  const blades = t === 3 ? `<path d="M26 47 L6 53 L26 59 Z M94 47 L114 53 L94 59 Z" fill="url(#rim-${u})" stroke="${c1}" stroke-width=".9" stroke-linejoin="round"/>` : '';
-  // Lorbeer bei Platin
+  const rivets = t === 1 ? `<circle cx="18" cy="58" r="3.2" ${orn}/><circle cx="102" cy="58" r="3.2" ${orn}/>` : '';
+  const notch = t === 2 ? `<path d="M25 50 L13 56 L25 62 Z M95 50 L107 56 L95 62 Z" ${orn}/>` : '';
+  const blades = t === 3 ? `<path d="M26 47 L6 53 L26 59 Z M94 47 L114 53 L94 59 Z" ${orn}/>` : '';
   let laurel = '';
   if (t === 4) {
     const B = (s, a, b, c) => (1 - s) * (1 - s) * a + 2 * (1 - s) * s * b + s * s * c;
@@ -10562,35 +10594,35 @@ function rankBadge(t, div, uid, lvl) {
       const L = Math.hypot(x2 - x, y2 - y) || 1, side = i % 2 ? 1 : -1, cx = x - (y2 - y) / L * 3 * side, cy = y + (x2 - x) / L * 3 * side;
       const a = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI + side * 35;
       return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="5.4" ry="2.3" transform="rotate(${a.toFixed(0)} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`; }).join('');
-    const one = `<path d="M48 110 Q12 100 16 46" fill="none" stroke="${c1}" stroke-width="1.4"/><g fill="url(#rim-${u})" stroke="${c1}" stroke-width=".7">${leaves}</g>`;
+    const one = `<path d="M48 110 Q12 100 16 46" fill="none" stroke="${W}" stroke-width="1.4"/><g fill="url(#orn-${u})" stroke="${W}" stroke-width=".7">${leaves}</g>`;
     laurel = one + `<g transform="translate(120 0) scale(-1 1)">${one}</g>`;
   }
-  const crown = t >= 6 ? `<path d="M45 17 L47 4 L54 10 L60 1 L66 10 L73 4 L75 17 Z" fill="url(#rim-${u})" stroke="${c1}" stroke-width="1" stroke-linejoin="round"/><circle cx="60" cy="10" r="2" fill="#fff" fill-opacity=".9"/>` : '';
-  const halo = top ? `<circle class="${live ? 'rk-halo' : ''}" cx="60" cy="58" r="56" fill="none" stroke="url(#rim-${u})" stroke-width="1.5" stroke-dasharray="1.6 5.5" stroke-linecap="round" opacity=".9"/>` : '';
+  const crown = t >= 6 ? `<path d="M45 17 L47 4 L54 10 L60 1 L66 10 L73 4 L75 17 Z" ${orn}/><circle cx="60" cy="10" r="2" fill="#fff"/>` : '';
+  const halo = top ? `<circle class="${live ? 'rk-halo' : ''}" cx="60" cy="58" r="56" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.5" stroke-dasharray="1.6 5.5" stroke-linecap="round"/>` : '';
   const star = (cx, cy, r, cls = '', st = '') => `<path class="${cls}" style="${st}" d="M${P(cx, cy - r)} Q${P(cx, cy)} ${P(cx + r, cy)} Q${P(cx, cy)} ${P(cx, cy + r)} Q${P(cx, cy)} ${P(cx - r, cy)} Q${P(cx, cy)} ${P(cx, cy - r)}Z" fill="#fff"/>`;
-  // Winkel für die Stufe (III = 1, II = 2, I = 3); Olymp bekommt einen Stern
-  const n = top ? 0 : div + 1, ch = (y) => `M44 ${y} L60 ${y + 8} L76 ${y} L76 ${y + 5.5} L60 ${y + 13.5} L44 ${y + 5.5} Z`;
-  const chevrons = top ? star(60, 80, 9) : Array.from({ length: n }, (_, i) => `<path d="${ch(70 + i * 8.5 - (n - 1) * 4.25)}" fill="url(#chv-${u})" stroke="${c1}" stroke-width=".6"/>`).join('');
+  const n = top ? 0 : div + 1, ch = (y) => `M47 ${y} L60 ${y + 6.5} L73 ${y} L73 ${y + 4.4} L60 ${y + 10.9} L47 ${y + 4.4} Z`;
+  const chevrons = top ? star(60, 80, 9) : Array.from({ length: n }, (_, i) => `<path d="${ch(72 + i * 7 - (n - 1) * 3.5)}" fill="#fff" stroke="${c1}" stroke-opacity=".55" stroke-width=".6"/>`).join('');
   const sparks = live && t >= 4 ? [[16, 20, 0], [104, 18, 1.1], [108, 92, 2.2], [12, 90, .6]].slice(0, big ? 4 : 2).map(([x, y, d]) => star(x, y, big ? 5 : 4, 'rk-sp', `animation-delay:${d}s`)).join('') : '';
+  const shine = [.5, .22, -.1, -.26, -.06, .3];
   return `<svg class="rk-svg" viewBox="0 0 120 120" aria-hidden="true">
     <defs>
-      <linearGradient id="rim-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c3}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient>
-      <linearGradient id="face-${u}" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".6" stop-color="${c1}"/><stop offset="1" stop-color="${c1}"/></linearGradient>
-      <linearGradient id="core-${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c3}"/><stop offset=".5" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient>
-      <linearGradient id="chv-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${c3}"/></linearGradient>
-      <linearGradient id="sw-${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="fr-${u}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".78"/><stop offset=".45" stop-color="${c3}" stop-opacity=".42"/><stop offset="1" stop-color="${c2}" stop-opacity=".5"/></linearGradient>
+      <linearGradient id="gem-${u}" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="${c3}"/><stop offset=".45" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient>
+      <linearGradient id="core-${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="${c3}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+      <linearGradient id="orn-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="${c2}" stop-opacity=".85"/></linearGradient>
+      <linearGradient id="sw-${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <radialGradient id="hl-${u}" cx=".35" cy=".18" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <clipPath id="cl-${u}"><path d="${shape(1)}"/></clipPath>
     </defs>
-    ${halo}${wings}${laurel}${blades}
-    <path d="${shape(1)}" fill="url(#rim-${u})" stroke="${c1}" stroke-width="1.2" stroke-linejoin="round"/>
-    <path d="${shape(.86)}" fill="url(#face-${u})"/>
-    ${facets(.86, 60, 58, shine)}
-    ${t >= 1 ? `<path d="${shape(.86)}" fill="none" stroke="${c3}" stroke-opacity="${t >= 2 ? .75 : .45}" stroke-width="1"/>` : ''}
-    <path d="${shape(.34, 60, 44)}" fill="url(#core-${u})" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/>
-    ${facets(.34, 60, 44, [.6, .25, -.15, -.35, -.1, .4])}
+    ${halo}${wings}${laurel}${blades}${rivets}${notch}
+    <path d="${shape(1)}" fill="url(#fr-${u})" stroke="#fff" stroke-opacity=".95" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="${shape(.8)}" fill="url(#gem-${u})" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+    ${facets(.8, 60, 58, shine)}
+    <path d="${shape(.27, 60, 43)}" fill="url(#core-${u})" stroke="#fff" stroke-width=".9"/>
+    ${facets(.27, 60, 43, [.7, .3, -.1, -.3, -.05, .45])}
     ${chevrons}${crown}
-    <g clip-path="url(#cl-${u})"><rect class="${live ? 'rk-shine' : ''}" x="-46" y="0" width="28" height="120" fill="url(#sw-${u})" transform="skewX(-18)" opacity="${live ? 1 : 0}"/></g>
-    ${top && live ? star(60, 44, 6, 'rk-sp', 'animation-delay:.3s') : ''}${sparks}
+    <g clip-path="url(#cl-${u})"><path d="${shape(1)}" fill="url(#hl-${u})"/><rect class="${live ? 'rk-shine' : ''}" x="-46" y="0" width="28" height="120" fill="url(#sw-${u})" transform="skewX(-18)" opacity="${live ? 1 : 0}"/></g>
+    ${top && live ? star(60, 43, 6, 'rk-sp', 'animation-delay:.3s') : ''}${sparks}
   </svg>`;
 }
 
@@ -10688,7 +10720,7 @@ function rankAfterRender() {
 }
 function rankCelebrate(k) {
   const T = RANKS[k.t], old = document.getElementById('rkCeleb'); if (old) old.remove();
-  const cols = [T.c[1], T.c[2], T.glow, '#ffffff', '#ffe08a'];
+  const cols = [T.c[1], T.c[2], T.glow, '#ffffff', '#BFE3FF'];
   const conf = Array.from({ length: 28 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cols[i % cols.length]};animation-delay:${(i % 7) * 0.11}s;--rx:${(i * 53) % 360}deg;--dx:${((i * 29) % 60) - 30}px"></i>`).join('');
   const el = document.createElement('div');
   el.id = 'rkCeleb'; el.className = 'rkc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'rkc-t');
