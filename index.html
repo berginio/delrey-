@@ -1606,6 +1606,93 @@ html.rkp-lock,html.rkp-lock body{overflow:hidden}
 .rkp-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .rkp-body{max-width:520px;margin:0 auto;background:none!important;border:0!important;box-shadow:none!important;padding:0 0 10px!important}
 .rkp-body::after{display:none!important}
+/* Rangseite: Gym als Bild oben, von Rand zu Rand, ohne Strahlen und Schweben */
+:root:not(#_):not(#__) .rkp{background:transparent}
+:root:not(#_):not(#__) .rkp-top{background:linear-gradient(180deg,rgba(16,34,120,.55) 0%,rgba(16,34,120,0) 100%)}
+:root:not(#_):not(#__) .rkp .rk-hero{display:block;text-align:center}
+:root:not(#_):not(#__) .rkp .rk-hero :is(.rk-rays,.rk-glow){display:none}
+:root:not(#_):not(#__) .rkp .rk-stage.lg{position:relative;display:block;width:calc(100% + 32px)!important;height:auto!important;aspect-ratio:1.09;transform:none!important;margin:-64px -16px 6px;overflow:hidden;animation:none;isolation:auto}
+:root:not(#_):not(#__) .rkp .rk-stage.lg::after{display:none}
+:root:not(#_):not(#__) .rkp .rk-stage.lg .rk-float{position:absolute;inset:0;width:100%!important;height:100%!important;animation:none!important;filter:none!important;-webkit-mask-image:linear-gradient(180deg,#000 58%,transparent 100%);mask-image:linear-gradient(180deg,#000 58%,transparent 100%)}
+:root:not(#_):not(#__) .rkp .rk-stage.lg .rk-gym{width:100%;height:100%;object-fit:cover}
+:root:not(#_):not(#__) .rkp .rk.rkp-body{overflow:visible;isolation:auto}
+:root:not(#_):not(#__) .rkp .rk-ladder{display:none}
+:root:not(#_):not(#__) .rkp .rk-more{padding-top:0}
+/* Rangseite: ganzes Gym auf weißer Fläche, die oben und seitlich bis zum Rand reicht und unten in die Wellen übergeht */
+:root:not(#_):not(#__) .rkp .rk-stage.lg{aspect-ratio:auto;height:min(114vw,450px)!important;background:linear-gradient(180deg,#F4F7FD 0%,#F4F7FD 76%,rgba(244,247,253,0) 100%);overflow:visible}
+:root:not(#_):not(#__) .rkp .rk-stage.lg .rk-float{-webkit-mask-image:none;mask-image:none;inset:70px 0 78px 0;height:auto!important;display:grid;place-items:center}
+:root:not(#_):not(#__) .rkp .rk-stage.lg .rk-gym{width:var(--gw,88%);height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(20,40,110,.16))}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="iron"]{--gw:50%}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="steel"]{--gw:58%}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="silver"]{--gw:66%}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="gold"]{--gw:74%}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="platinum"]{--gw:80%}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="sapphire"]{--gw:85%}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="amethyst"]{--gw:89%}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="ruby"]{--gw:93%}
+:root:not(#_):not(#__) .rkp .rk-float[data-rt="olymp"]{--gw:97%}
+:root:not(#_):not(#__) .rkp-top{background:none}
+:root:not(#_):not(#__) .rkp-top > span{visibility:hidden}
+:root:not(#_):not(#__) .rkp-x{background:rgba(11,30,58,.72);color:#fff;border-color:transparent}
+/* Gym-Wischleiste: alte Gyms links, aktuelles in der Mitte, nächstes als Vorschau rechts */
+:root:not(#_):not(#__) .rkp .rk-stage.lg{background:linear-gradient(180deg,#F4F7FD 0%,#F4F7FD 84%,rgba(244,247,253,0) 100%)}
+:root:not(#_):not(#__) .rkp .rk-stage.lg > :not(.gr){display:none}
+:root:not(#_):not(#__) .rkp .gr{position:absolute;inset:54px 0 26px;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:root:not(#_):not(#__) .rkp .gr-track{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 14%;overscroll-behavior-x:contain;cursor:grab}
+:root:not(#_):not(#__) .rkp .gr-track::-webkit-scrollbar{display:none}
+:root:not(#_):not(#__) .rkp .gr-track.drag{scroll-snap-type:none;cursor:grabbing}
+:root:not(#_):not(#__) .rkp .gr-s{flex:0 0 100%;width:100%;margin:0;scroll-snap-align:center;display:flex;flex-direction:column;align-items:stretch;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;transform:scale(.8);opacity:.55}
+:root:not(#_):not(#__) .rkp .gr-s.act{transform:none;opacity:1}
+:root:not(#_):not(#__) .rkp .gr-pic{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;width:100%}
+:root:not(#_):not(#__) .rkp .rk-stage.lg .gr .rk-gym{display:block;width:var(--gs,80%);height:auto;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 16px 20px rgba(20,40,110,.16));pointer-events:none}
+:root:not(#_):not(#__) .rkp .gr-s[data-rt="iron"]{--gs:54%}:root:not(#_):not(#__) .rkp .gr-s[data-rt="steel"]{--gs:62%}:root:not(#_):not(#__) .rkp .gr-s[data-rt="silver"]{--gs:70%}:root:not(#_):not(#__) .rkp .gr-s[data-rt="gold"]{--gs:80%}:root:not(#_):not(#__) .rkp .gr-s[data-rt="platinum"]{--gs:86%}:root:not(#_):not(#__) .rkp .gr-s[data-rt="sapphire"]{--gs:90%}:root:not(#_):not(#__) .rkp .gr-s[data-rt="amethyst"]{--gs:94%}:root:not(#_):not(#__) .rkp .gr-s[data-rt="ruby"]{--gs:97%}:root:not(#_):not(#__) .rkp .gr-s[data-rt="olymp"]{--gs:100%}
+/* Vorschau aufs nächste Gym: leicht verschleiert, mit Schloss */
+:root:not(#_):not(#__) .rkp .rk-stage.lg .gr-s.gr-next .rk-gym{filter:blur(2.5px) saturate(.55) brightness(1.06);opacity:.8}
+:root:not(#_):not(#__) .rkp .gr-lock{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(11,30,58,.8);color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+:root:not(#_):not(#__) .rkp .gr-lock svg{width:14px;height:14px}
+:root:not(#_):not(#__) .rkp .gr-s figcaption{margin-top:10px;text-align:center;line-height:1.25}
+:root:not(#_):not(#__) .rkp .gr-s figcaption small{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5B6C92}
+:root:not(#_):not(#__) .rkp .gr-s figcaption b{display:block;font-size:15px;font-weight:700;color:#14244F}
+:root:not(#_):not(#__) .rkp .gr-s.gr-next figcaption small{color:#2F6BFF}
+:root:not(#_):not(#__) .rkp .gr-dots{display:flex;justify-content:center;gap:6px;padding-top:12px}
+:root:not(#_):not(#__) .rkp .gr-d{all:unset;width:6px;height:6px;border-radius:999px;background:rgba(20,36,79,.22);cursor:pointer;transition:width .25s,background .25s}
+:root:not(#_):not(#__) .rkp .gr-d.on{width:18px;background:#14244F}
+@media (prefers-reduced-motion:reduce){:root:not(#_):not(#__) .rkp .gr-s{transition:none}}
+/* Dein Gym statt Abzeichen */
+.rk-gym{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
+:root:not(#_):not(#__) .rkq-row{grid-template-columns:96px minmax(0,1fr) 16px}
+:root:not(#_):not(#__) :is(.rkq-b,.rkq-b .rk-float){width:96px;height:74px}
+:root:not(#_):not(#__) .rk-float{filter:drop-shadow(0 8px 12px rgba(5,20,70,.35))!important;animation:none!important}
+:root:not(#_):not(#__) .rk-stage.lg{width:min(80vw,320px);height:min(56vw,230px);isolation:isolate;animation:none;margin-bottom:6px}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float{position:relative;z-index:1;width:100%;height:100%;animation:rkGymBob 5s ease-in-out infinite!important;transform-style:flat}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="iron"]{width:60%;height:60%}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="steel"]{width:68%;height:68%}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="silver"]{width:76%;height:76%}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="gold"]{width:84%;height:84%}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="platinum"]{width:89%;height:89%}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="sapphire"]{width:93%;height:93%}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="amethyst"]{width:96%;height:96%}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="ruby"]{width:98%;height:98%}
+:root:not(#_):not(#__) .rk-stage.lg .rk-float[data-rt="olymp"]{width:100%;height:100%}
+@keyframes rkGymBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+:root:not(#_):not(#__) .rk-stage.lg::after{content:"";position:absolute;left:50%;bottom:0;width:94%;aspect-ratio:3.1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 0 40px -10px rgba(191,227,255,.6);z-index:0}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="iron"])::after{width:59%;bottom:16%}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="steel"])::after{width:67%;bottom:12%}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="silver"])::after{width:74%;bottom:8%}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="gold"])::after{width:82%;bottom:4%}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="platinum"])::after{width:87%;bottom:2%}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="sapphire"])::after{width:91%;bottom:0%}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="amethyst"])::after{width:94%;bottom:0%}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="ruby"])::after{width:96%;bottom:0%}
+:root:not(#_):not(#__) .rk-stage.lg:has(.rk-float[data-rt="olymp"])::after{width:98%;bottom:0%}
+:root:not(#_):not(#__) .rk-mini{width:88px;height:68px}
+:root:not(#_):not(#__) .rkp .rk-step.lock .rk-mini{filter:grayscale(.85) brightness(1.05);opacity:.6}
+.rk-gymn{display:block;font-size:13.5px;font-weight:600;color:rgba(235,242,255,.82);margin-top:2px}
+:root:not(#_):not(#__) .rkc-stage{width:min(84vw,340px);height:min(70vw,290px)}
+:root:not(#_):not(#__) .rkc-pop{width:min(80vw,320px);height:min(66vw,270px)}
+.rkc-tro{width:72px;height:auto;margin:-6px 0 2px;filter:drop-shadow(0 10px 18px rgba(6,18,70,.45)) drop-shadow(0 0 16px rgba(255,255,255,.45))}
+@media (prefers-reduced-motion:no-preference){.rkc.on .rkc-tro{animation:rkTro .8s cubic-bezier(.2,1.5,.4,1) .55s both}}
+@keyframes rkTro{0%{opacity:0;transform:scale(.3) translateY(24px) rotate(-12deg)}100%{opacity:1;transform:none}}
 /* Ränge im Glas-Design (blau, Wellen, Glas-Kacheln) */
 :root[data-look="aether"] .rkp{background:radial-gradient(90% 34% at 50% 10%,color-mix(in srgb,var(--rkg) 34%,transparent),transparent 72%)}
 html.rkp-lock body > :not(#rkPage):not(#rkCeleb):not(.aeth-bg){transition:opacity .22s ease}
@@ -10447,15 +10534,15 @@ function stockSub(key, name, pts, o) {
    LP (Liga-Punkte) sammeln sich Tag für Tag an: Training wie geplant, Steigerungen im Gym und beim Laufen,
    Nährwerte getroffen, Creatin genommen. Verpasstes kostet LP, so kann man auch wieder absteigen. */
 const RANKS = [
-  { id: 'iron', n: 'Eisen', d: 50, c: ['#4d5d78', '#9fb0c8', '#eef3fa'], glow: '#c9d6e8', ray: .16 },
-  { id: 'steel', n: 'Stahl', d: 75, c: ['#2d5584', '#86acd8', '#eaf3ff'], glow: '#a9cdf5', ray: .2 },
-  { id: 'silver', n: 'Silber', d: 100, c: ['#6f7f96', '#d3dce8', '#ffffff'], glow: '#ffffff', ray: .26 },
-  { id: 'gold', n: 'Gold', d: 100, c: ['#a27c2c', '#ecd08a', '#fff8e4'], glow: '#ffe7a6', ray: .32 },
-  { id: 'platinum', n: 'Platin', d: 125, c: ['#23877f', '#8fe3d8', '#eefffc'], glow: '#a6f3e9', ray: .36 },
-  { id: 'sapphire', n: 'Saphir', d: 125, c: ['#1f49c4', '#72a0ff', '#e6efff'], glow: '#8fb6ff', ray: .42 },
-  { id: 'amethyst', n: 'Amethyst', d: 150, c: ['#5b3fc4', '#b39dff', '#f3eeff'], glow: '#c8b6ff', ray: .48 },
-  { id: 'ruby', n: 'Rubin', d: 150, c: ['#b8335c', '#ff94b3', '#ffedf3'], glow: '#ffb3c9', ray: .54 },
-  { id: 'olymp', n: 'Olymp', d: 0, c: ['#2f7fd0', '#aee4ff', '#ffffff'], glow: '#d6f2ff', ray: .62 },
+  { id: 'iron', n: 'Rookie', g: 'Dein erstes Eck', d: 50, c: ['#4d5d78', '#9fb0c8', '#eef3fa'], glow: '#c9d6e8', ray: .16 },
+  { id: 'steel', n: 'Heimtrainer', g: 'Das Heimgym', d: 75, c: ['#2d5584', '#86acd8', '#eaf3ff'], glow: '#a9cdf5', ray: .2 },
+  { id: 'silver', n: 'Stammgast', g: 'Das kleine Studio', d: 100, c: ['#6f7f96', '#d3dce8', '#ffffff'], glow: '#ffffff', ray: .26 },
+  { id: 'gold', n: 'Kraftsportler', g: 'Das richtige Gym', d: 100, c: ['#a27c2c', '#ecd08a', '#fff8e4'], glow: '#ffe7a6', ray: .32 },
+  { id: 'platinum', n: 'Profi', g: 'Das Premium-Studio', d: 125, c: ['#23877f', '#8fe3d8', '#eefffc'], glow: '#a6f3e9', ray: .36 },
+  { id: 'sapphire', n: 'Athlet', g: 'Das Leistungszentrum', d: 125, c: ['#1f49c4', '#72a0ff', '#e6efff'], glow: '#8fb6ff', ray: .42 },
+  { id: 'amethyst', n: 'Elite', g: 'Die Elite-Halle', d: 150, c: ['#5b3fc4', '#b39dff', '#f3eeff'], glow: '#c8b6ff', ray: .48 },
+  { id: 'ruby', n: 'Champion', g: 'Die Champions-Halle', d: 150, c: ['#b8335c', '#ff94b3', '#ffedf3'], glow: '#ffb3c9', ray: .54 },
+  { id: 'olymp', n: 'Legende', g: 'Die Legenden-Halle', d: 0, c: ['#2f7fd0', '#aee4ff', '#ffffff'], glow: '#d6f2ff', ray: .62 },
 ];
 const ROMAN = ['III', 'II', 'I'];
 const LP_RULE = { beer: -3, done: 14, miss: -10, extra: 5, nutHit: 6, nutHalf: 3, nutLog: 1, nutOld: 3, nutMiss: -4, crea: 3, creaMiss: -3, pr: 10 };
@@ -10626,6 +10713,11 @@ function rankBadge(t, div, uid, lvl) {
   </svg>`;
 }
 
+/* Dein Gym statt Abzeichen: jeder Rang ist ein Gym, das mit dir wächst */
+function rankBadge(t, div, uid, lvl) {
+  return `<img class="rk-gym" src="img/gym/s${t + 1}.webp" alt="" draggable="false">`;
+}
+
 /* ---------- Karte im Fortschritt ---------- */
 S.rankMore = false;
 function rankSpark(series, color) {
@@ -10646,10 +10738,46 @@ function rankCard() {
   return `<section class="card rkq" style="${vars}" aria-label="Dein Rang">
     <button class="rkq-row" data-act="rank-open" aria-label="Dein Rang: ${esc(name)}. Alle Ränge ansehen">
       <span class="rkq-b"><span class="rk-float" data-rt="${T.id}">${rankBadge(k.t, k.div, 'main', 1)}</span></span>
-      <span class="rkq-i"><small>Dein Rang</small><b class="rkq-n">${esc(name)}</b>${k.top ? `<small>${fmt(k.inDiv)} LP im Olymp</small>`
+      <span class="rkq-i"><small>Dein Rang</small><b class="rkq-n">${esc(name)}</b>${k.top ? `<small>${fmt(k.inDiv)} LP als Legende</small>`
         : `<span class="rkq-bar" aria-hidden="true"><i style="width:${Math.max(3, pctv)}%"></i></span><small>${k.inDiv} von ${k.size} LP, noch ${k.size - k.inDiv} bis ${esc(nextName(k))}</small>`}</span>
       <span class="rkq-car" aria-hidden="true">${icon('caret-down')}</span>
     </button></section>`;
+}
+/* ---------- Gym-Wischleiste oben auf der Rangseite: alte Gyms links, aktuelles in der Mitte, nächstes als Vorschau rechts ---------- */
+function gymReel(k) {
+  const cur = k.t, last = k.top ? cur : Math.min(cur + 1, RANKS.length - 1);
+  const need = k.top ? 0 : (3 - k.div) * RANKS[cur].d - k.inDiv;
+  let s = '';
+  for (let t = 0; t <= last; t++) {
+    const st = t < cur ? 'past' : t === cur ? 'now' : 'next', R = RANKS[t];
+    const lab = st === 'past' ? 'Erreicht' : st === 'now' ? 'Dein Gym' : 'Als Nächstes';
+    s += `<figure class="gr-s gr-${st}" data-t="${t}" data-rt="${R.id}" aria-label="${esc(R.g || R.n)}, ${lab}">
+      <span class="gr-pic"><img class="rk-gym" src="img/gym/s${t + 1}.webp" alt="" draggable="false">${st === 'next' ? `<span class="gr-lock">${icon('lock-simple')}<b>noch ${fmt(need)} LP</b></span>` : ''}</span>
+      <figcaption><small>${lab} · ${esc(R.n)}</small><b>${esc(R.g || '')}</b></figcaption></figure>`;
+  }
+  const dots = Array.from({ length: last + 1 }, (_, t) => `<button class="gr-d${t === cur ? ' on' : ''}" data-gt="${t}" aria-label="${esc(RANKS[t].g || RANKS[t].n)} ansehen"></button>`).join('');
+  return `<span class="gr" data-cur="${cur}"><span class="gr-track">${s}</span><span class="gr-dots">${dots}</span></span>`;
+}
+function gymReelInit(root) {
+  const gr = root && root.querySelector('.gr'); if (!gr) return;
+  const tr = gr.querySelector('.gr-track'), sl = [...tr.children], dots = [...gr.querySelectorAll('.gr-d')];
+  const cur = +gr.dataset.cur;
+  const go = (i, smooth) => { const e = sl[i]; if (!e) return; tr.scrollTo({ left: e.offsetLeft - (tr.clientWidth - e.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' }); };
+  const mark = () => {
+    const mid = tr.scrollLeft + tr.clientWidth / 2; let bi = 0, bd = 1e9;
+    sl.forEach((e, i) => { const d = Math.abs(e.offsetLeft + e.offsetWidth / 2 - mid); if (d < bd) { bd = d; bi = i; } });
+    sl.forEach((e, i) => e.classList.toggle('act', i === bi)); dots.forEach((d, i) => d.classList.toggle('on', i === bi));
+  };
+  let raf = 0; tr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; mark(); }); }, { passive: true });
+  dots.forEach((d, i) => d.addEventListener('click', e => { e.stopPropagation(); go(i, true); }));
+  sl.forEach((e, i) => e.addEventListener('click', () => { if (!e.classList.contains('act')) go(i, true); }));
+  // Mit der Maus ziehen (Vorschau am Mac); am Handy wischt man einfach
+  let dx = null, sx = 0, moved = false;
+  tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; dx = e.clientX; sx = tr.scrollLeft; moved = false; tr.classList.add('drag'); });
+  addEventListener('pointermove', e => { if (dx == null) return; const m = e.clientX - dx; if (Math.abs(m) > 4) moved = true; tr.scrollLeft = sx - m; });
+  addEventListener('pointerup', () => { if (dx == null) return; dx = null; tr.classList.remove('drag'); mark(); const a = sl.findIndex(e => e.classList.contains('act')); go(a, true); });
+  tr.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  requestAnimationFrame(() => { go(cur, false); mark(); });
 }
 /* Eigene Seite für die Ränge, eingefärbt in der Farbe des aktuellen Rangs */
 function rankPageHtml() {
@@ -10659,9 +10787,9 @@ function rankPageHtml() {
   const stats = [[`${w.done}/${w.plan}`, 'Trainings'], [`${w.nutHit}/${w.days}`, 'Nährwerte'], R.cOn ? [`${w.crea}/${w.days}`, 'Creatin'] : null, [String(w.prs), w.prs === 1 ? 'Rekord' : 'Rekorde']].filter(Boolean);
   return `<div class="rkp-top"><button class="rkp-x" data-act="rank-close" aria-label="Ränge schließen">${icon('x')}</button><span>Ränge</span><span></span></div>
     <div class="rk open rkp-body">
-      <div class="rk-hero"><span class="rk-stage lg"><span class="rk-rays" aria-hidden="true"></span><span class="rk-glow" aria-hidden="true"></span><span class="rk-float" data-rt="${T.id}">${rankBadge(k.t, k.div, 'page', 2)}</span></span>
-        <span class="rk-eb">Dein Rang</span><span class="rk-name">${esc(name)}</span></div>
-      ${k.top ? `<p class="rk-next">${fmt(k.inDiv)} LP im Olymp</p>` : `<div class="rk-bar lg" role="progressbar" aria-valuemin="0" aria-valuemax="${k.size}" aria-valuenow="${k.inDiv}" aria-label="Fortschritt bis ${esc(nextName(k))}"><i style="width:${Math.max(3, pctv)}%"></i></div>
+      <div class="rk-hero"><span class="rk-stage lg">${gymReel(k)}</span>
+        <span class="rk-eb">Dein Rang</span><span class="rk-name">${esc(name)}</span><span class="rk-gymn">${esc(T.g || '')}</span></div>
+      ${k.top ? `<p class="rk-next">${fmt(k.inDiv)} LP als Legende</p>` : `<div class="rk-bar lg" role="progressbar" aria-valuemin="0" aria-valuemax="${k.size}" aria-valuenow="${k.inDiv}" aria-label="Fortschritt bis ${esc(nextName(k))}"><i style="width:${Math.max(3, pctv)}%"></i></div>
       <p class="rk-next"><b class="num">${k.inDiv}/${k.size} LP</b>, noch ${k.size - k.inDiv} bis ${esc(nextName(k))}</p>`}
       <p class="rk-wkl"><span class="rk-wk ${w.gain >= 0 ? 'up' : 'down'}">${signLp(w.gain)} LP diese Woche</span></p>
       <div class="rk-stats" style="--n:${stats.length}">${stats.map(([v, l]) => `<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>
@@ -10673,6 +10801,7 @@ function openRankPage() {
   let el = document.getElementById('rkPage');
   if (!el) { el = document.createElement('div'); el.id = 'rkPage'; el.className = 'rkp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Ränge'); document.body.appendChild(el); }
   el.innerHTML = rankPageHtml();
+  gymReelInit(el);
   const T = RANKS[S.rankNow.k.t];
   el.style.cssText = `--rk1:${T.c[0]};--rk2:${T.c[1]};--rk3:${T.c[2]};--rkg:${T.glow};--rkr:${T.ray}`;
   el.scrollTop = 0; document.documentElement.classList.add('rkp-lock');
@@ -10727,7 +10856,7 @@ function rankCelebrate(k) {
   el.style.cssText = `--rk1:${T.c[0]};--rk2:${T.c[1]};--rk3:${T.c[2]};--rkg:${T.glow};--rkr:${T.ray}`;
   el.innerHTML = `<div class="rkc-conf" aria-hidden="true">${conf}</div><div class="rkc-in">
     <div class="rkc-stage"><span class="rk-rays" aria-hidden="true"></span><span class="rk-glow" aria-hidden="true"></span><span class="rkc-pop" data-rt="${RANKS[k.t].id}">${rankBadge(k.t, k.div, 'celeb', true)}</span></div>
-    <p class="rkc-eb">Aufgestiegen</p><h2 id="rkc-t">${esc(rankName(k))}</h2>
+    <img class="rkc-tro" src="img/gym/trophy.webp" alt=""><p class="rkc-eb">Aufgestiegen</p><h2 id="rkc-t">${esc(rankName(k))}</h2>
     <p class="rkc-p">${k.top ? 'Ganz oben angekommen. Jetzt heißt es: halten.' : `Weiter so. Als Nächstes wartet ${esc(nextName(k))}.`}</p>
     <button class="btn rkc-btn" data-act="rank-celeb-close">Weiter</button></div>`;
   el.addEventListener('keydown', e => { if (e.key === 'Escape') el.remove(); });
