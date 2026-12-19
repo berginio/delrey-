@@ -557,7 +557,7 @@
    "code": "DR+ Cordon-Bleu-Schnitzelsemmel | 525 kcal | E 31 | KH 48 | F 23 | 12:30"
   },
   {
-   "id": "2026-12-19-replan-mehrkornbrot",
+   "id": "2026-12-19-replan-mehrkornbrot2",
    "d": "2026-12-19",
    "replan": {
     "from": "maiswaffel",
@@ -565,12 +565,12 @@
     "t": "13:35",
     "items": [
      {
-      "k": "mbread",
-      "g": 150
+      "k": "bread",
+      "g": 160
      },
      {
       "k": "honey",
-      "g": 27
+      "g": 30
      }
     ]
    }
