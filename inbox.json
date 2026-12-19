@@ -574,6 +574,24 @@
      }
     ]
    }
+  },
+  {
+   "id": "2026-12-19-tick-mehrkornbrot",
+   "d": "2026-12-19",
+   "tick": {
+    "names": [
+     [
+      "mehrkornbrot",
+      "maiswaffel"
+     ]
+    ],
+    "only": true,
+    "n": "Mehrkornbrot mit Honig",
+    "set": {
+     "bread": 160,
+     "honey": 30
+    }
+   }
   }
  ]
 }
