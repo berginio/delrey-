@@ -597,6 +597,20 @@
    "id": "2026-12-20-gans-mittag",
    "d": "2026-12-20",
    "code": "DR+ Gänsebraten mit Kartoffeln, Knödel und Bratensaft (große Portion) | 1230 kcal | E 76 | KH 83 | F 64 | 12:30"
+  },
+  {
+   "id": "2026-12-20-skip-teriyaki",
+   "d": "2026-12-20",
+   "skip": {
+    "names": [
+     "teriyaki"
+    ]
+   }
+  },
+  {
+   "id": "2026-12-20-buldak-haehnchen",
+   "d": "2026-12-20",
+   "code": "DR+ Samyang Cheese Cup-Nudeln mit Hähnchenbrust | 690 kcal | E 75 | KH 45 | F 22 | 18:00"
   }
  ]
 }
