@@ -3885,7 +3885,7 @@ function planRemaining(plan, log) {
   }
   // Fehlen trotzdem noch Kohlenhydrate (z. B. weil Snacks ausgefallen sind), kommt mehr von der Beilage dazu:
   // bei den Spaghetti mehr Nudeln, beim Reisgericht mehr Reis. Erst die Hauptmahlzeiten, die noch kommen.
-  if (open.length) { carbTopUp(adjusted, eaten, plan); kcalFill(adjusted, eaten, plan); }
+  if (open.length) { carbTopUp(adjusted, eaten, plan); kcalFill(adjusted, eaten, plan); kcalCap(adjusted, eaten, plan); }
   const openTot = adjusted.filter(a => !a.skip).reduce((t, a) => add(t, a.tot), Z());
   const projected = add(eaten, openTot);
   const gap = { kcal: plan.target.kcal - projected.kcal, p: plan.target.p - projected.p, c: plan.target.c - projected.c, f: plan.target.f - projected.f };
@@ -3925,6 +3925,37 @@ function carbTopUp(adjusted, eaten, plan) {
 /* Kalorien haben Vorrang: Fehlen danach immer noch Kalorien (etwas ausgelassen, weniger gegessen …), werden die Portionen
    der Mahlzeiten, die heute noch kommen, Schritt für Schritt größer, bis das Ziel erreicht ist. Zuerst die Zutat, deren Nährwert
    am meisten fehlt (meist Kohlenhydrate), jede höchstens knapp doppelt so viel wie geplant und nie über eine realistische Menge. */
+/* Kalorien haben Vorrang: Würde der restliche Plan übers Kalorienziel gehen (z. B. weil Kohlenhydrate fehlen, Eiweiß und Fett aber schon voll sind),
+   werden die Mengen, die noch kommen, gekürzt. Zuerst der Extra-Snack, dann Snacks und Beilagen. Eiweiß-Hauptzutaten bleiben, wie sie sind. */
+function kcalCap(adjusted, eaten, plan) {
+  const T = plan.target, d0 = new Date(), now = plan.date === isoDate(d0) ? d0.getHours() * 60 + d0.getMinutes() : 0;
+  const slotOf = id => plan.slots.find(x => x.id === id) || {};
+  const act = adjusted.filter(a => !a.skip);
+  let over = eaten.kcal + act.reduce((t, a) => t + a.tot.kcal, 0) - T.kcal;
+  if (!(over > 30)) return;
+  const cand = [];
+  for (const a of act) {
+    const sl = slotOf(a.id); if ((sl.t || 0) < now - 30 || sl.buy) continue;
+    const snack = a.id === 'gapx' || !(FAM[sl.key] || ['lunch', 'dinner'].includes(sl.id));
+    for (const it of a.items) {
+      const F = FOODS[it.food]; if (!F || !(F.kcal > 0) || it.g <= 0) continue;
+      const proteinMain = F.p * 4 >= (F.p * 4 + F.c * 4 + F.f * 9) * 0.45 && it.lev === 'P';
+      if (proteinMain) continue;
+      const pr = a.id === 'gapx' ? 0 : snack ? 1 : carbPrio(it.food) ? 2 : it.lev === 'F' ? 3 : 4;
+      cand.push({ a, it, F, pr, min: a.id === 'gapx' ? 0 : Math.round(it.g * 0.4) });
+    }
+  }
+  cand.sort((x, y) => x.pr - y.pr || y.it.g * y.F.kcal - x.it.g * x.F.kcal);
+  for (const c of cand) {
+    if (over <= 15) break;
+    const step = c.F.piece || 5, per = c.F.kcal / 100;
+    let g1 = Math.max(c.min, Math.round((c.it.g - over / per) / step) * step);
+    if (c.a.id === 'gapx' && g1 > 0 && g1 < 15) g1 = 15;
+    if (g1 >= c.it.g) continue;
+    over -= (c.it.g - g1) * per; c.it.g = g1;
+    c.a.items = c.a.items.filter(i => i.g > 0); c.a.tot = sumItems(c.a.items); c.a.changed = true; c.a.kcalCut = true;
+  }
+}
 function kcalFill(adjusted, eaten, plan) {
   const T = plan.target, d0 = new Date(), now = plan.date === isoDate(d0) ? d0.getHours() * 60 + d0.getMinutes() : 0;
   const slotOf = id => plan.slots.find(x => x.id === id) || {};
