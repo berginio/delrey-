@@ -7314,6 +7314,7 @@ async function inboxCheck(force) {
     const openSl = todayPlan.slots.filter(s => s.meal && s.id !== 'gapx' && !meals[s.id] && !ids.includes(s.id));
     for (const it of skIt) {
       if (it.skip.last) { const sl = openSl.filter(s => !ids.includes(s.id)).sort((a, b) => b.t - a.t)[0]; if (sl) ids.push(sl.id); }
+      for (const sid of (it.skip.slots || [])) { const sl = openSl.find(s => !ids.includes(s.id) && s.id === sid); if (sl) ids.push(sl.id); }   // nach Mahlzeit-Platz, z. B. "lunch"
       for (const name of (it.skip.names || [])) { const q = nm(name); const sl = openSl.find(s => !ids.includes(s.id) && (nm(s.key).includes(q) || nm(s.meal.n).includes(q))); if (sl) ids.push(sl.id); }
     }
     if (ids.length) mutateLog(l => { l.meals = l.meals || {}; for (const id of ids) l.meals[id] = { state: 'skipped' }; }, ids.length === 1 ? 'Mahlzeit von Claude ausgelassen, Rest neu berechnet' : 'Mahlzeiten von Claude ausgelassen');
