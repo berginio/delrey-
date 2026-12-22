@@ -1,5 +1,6 @@
 {
  "v": 1,
+ "for": "v0py3k.6",
  "hinweis": "Einträge, die Claude für die App DEL REY vorbereitet. Die App übernimmt sie beim Öffnen.",
  "items": [
   {
@@ -633,6 +634,30 @@
    "id": "2026-12-21-nachos-starmovie",
    "d": "2026-12-21",
    "code": "DR+ Große Nachos mit Käse und Salsa (Starmovie) | 1150 kcal | E 16 | KH 120 | F 67 | 20:00"
+  },
+  {
+   "id": "2026-12-22-rhythmus",
+   "d": "2026-12-22!rhythm",
+   "rhythm": {
+    "seq": [
+     "push",
+     "run",
+     "pull",
+     "rest"
+    ],
+    "start": "2026-12-18"
+   }
+  },
+  {
+   "id": "2026-12-22-del-0912",
+   "d": "2026-12-22!del",
+   "del": {
+    "day": "2026-12-09",
+    "names": [
+     "Putengeschnetzeltes mit 1 Scheibe Brot",
+     "Banane, 2 Maiswaffeln und Isoclear-Shake (30 g)"
+    ]
+   }
   }
  ]
 }
