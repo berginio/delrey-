@@ -665,6 +665,18 @@
    "phase": {
     "end": "2027-03-20"
    }
+  },
+  {
+   "id": "2026-12-22-karree-pommes",
+   "d": "2026-12-22",
+   "slot": "lunch",
+   "code": "DR+ Karree mit Pommes | 860 kcal | E 52 | KH 65 | F 43 | 12:30"
+  },
+  {
+   "id": "2026-12-22-laugenbaguette",
+   "d": "2026-12-22",
+   "extra": true,
+   "code": "DR+ Laugenbaguette mit Knoblauch-Kräuterbutter | 495 kcal | E 12 | KH 62 | F 22 | 12:30"
   }
  ]
 }
