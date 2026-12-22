@@ -2390,6 +2390,8 @@ html.rkp-lock body > :not(#rkPage):not(#rkCeleb):not(.aeth-bg){transition:opacit
 @keyframes rkcFill{from{transform:scaleX(0)}to{transform:none}}
 :root:not(#_):not(#__) .gf-endic{color:#06183E}
 .gf-date{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--accent-ink,var(--accent))}.gf-date .ico{width:15px;height:15px}
+/* lange Hinweise brechen um, statt links und rechts aus dem Bild zu laufen */
+:root:not(#_):not(#__) .toast{box-sizing:border-box;width:max-content;max-width:min(calc(100% - 32px),440px);white-space:normal;text-align:center;text-wrap:balance;line-height:1.35;border-radius:24px}
 /* Ränge: die weiße Fläche geht hinter die Statusleiste vom iPhone und blendet dort weich ein, statt darunter hart anzufangen */
 :root:not(#_):not(#__) .rkp{--st:env(safe-area-inset-top,0px);padding-top:var(--st)}
 :root:not(#_):not(#__) .rkp .rk-stage.lg{margin-top:calc(-64px - var(--st));height:calc(min(114vw,450px) + var(--st))!important;background:linear-gradient(180deg,rgba(244,247,253,0) calc(var(--st) * .82),#F4F7FD calc(var(--st) + 46px),#F4F7FD 85%,rgba(244,247,253,0) 100%)}
@@ -4311,7 +4313,7 @@ function toast(t, undo) {
   const el = $('#toast');
   el.innerHTML = esc(t) + (undo ? ' <button class="linkbtn" data-act="undo-del" style="color:inherit;margin-left:6px">Rückgängig</button>' : '');
   el.classList.toggle('act', !!undo); el.classList.add('show');
-  clearTimeout(toast._t); toast._t = setTimeout(() => { el.classList.remove('show'); el.classList.remove('act'); if (undo) { S.undo = null; S.undoDay = null; S.undoTrain = null; } }, undo ? 5000 : 1900);
+  clearTimeout(toast._t); toast._t = setTimeout(() => { el.classList.remove('show'); el.classList.remove('act'); if (undo) { S.undo = null; S.undoDay = null; S.undoTrain = null; } }, undo ? 5000 : Math.max(1900, Math.min(6500, String(t).length * 65)));   // lange Hinweise länger zeigen
 }
 function countTo(el, to, opts = {}) {
   const from = +el.dataset.v || 0; el.dataset.v = to;
