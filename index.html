@@ -2060,6 +2060,18 @@ html.rkp-lock body > :not(#rkPage):not(#rkCeleb):not(.aeth-bg){transition:opacit
 @media (max-width:350px){#app,#sheet{zoom:.855}}
 .wz-res{display:grid;gap:16px}.wz-res .wz-rec{min-width:0}
 #wzCard,#dishCard{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 58px)}
+/* Umbau beim neuen Gym: Text kommt erst, wenn alles steht */
+.rkc-stage{position:relative}
+.rkc-cv{position:absolute;max-width:none;pointer-events:none;transition:opacity .3s .1s}
+.rkc.bau .rkc-pic{animation:none;opacity:0}
+.rkc.bau :is(.rkc-eb,h2,.rkc-g,.rkc-steps,.rkc-p,.rkc-btn){animation:none!important;opacity:0!important}
+.rkc.bau.fix .rkc-pic{opacity:1;transition:opacity .25s}
+.rkc.bau.da :is(.rkc-eb,h2){animation:rkcUp .7s cubic-bezier(.16,1,.3,1) both!important;opacity:1!important}
+.rkc.bau.da :is(.rkc-g,.rkc-steps,.rkc-p,.rkc-btn){animation:rkcUp .7s cubic-bezier(.16,1,.3,1) both .16s!important;opacity:1!important}
+:root:not(#_):not(#__) .rkp .gr-bau{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:max-content;margin:4px auto 0;padding:9px 14px;font-size:13px;font-weight:650;color:#2F6BFF;opacity:0;pointer-events:none;transition:opacity .25s}
+:root:not(#_):not(#__) .rkp .gr-s figcaption{min-height:78px}
+:root:not(#_):not(#__) .rkp .gr-s.act .gr-bau{opacity:1;pointer-events:auto}
+:root:not(#_):not(#__) .rkp .gr-bau:focus-visible{outline:2px solid #2F6BFF;outline-offset:-2px;border-radius:10px}
 .past-acts{display:flex;flex-wrap:wrap;gap:8px}
 .past-acts .btn{flex:1 1 150px}
 .note.nach .linkbtn{display:block;margin-top:4px}
@@ -8895,6 +8907,7 @@ document.addEventListener('click', e => {
   }
   if (a === 'rank-open') { openRankPage(); return; }
   if (a === 'rank-close') { closeRankPage(); return; }
+  if (a === 'gym-bau') { const t = +b.dataset.t; rankCelebrate({ t, div: 0, top: t === RANKS.length - 1 }, true, true); return; }
   if (a === 'rank-celeb-close') { const el = document.getElementById('rkCeleb'); if (el) el.remove(); return; }
   if (a === 'dish-pcs') { const cur = parseInt(($('#dish-n') || {}).value, 10) || 1; setDishCount(cur + +b.dataset.d); return; }
   if (a === 'dish-cnt') { setDishCount(+b.dataset.n); return; }
@@ -9951,7 +9964,7 @@ function rankCompute() {
 }
 
 /* Dein Gym statt Abzeichen: jeder Rang ist ein Gym, das mit dir wächst. Neue Bilder unter gleichem Namen: Nummer hinter v= erhöhen */
-const gymImg = t => `img/gym/s${t + 1}.webp?v=1`;
+const gymImg = t => `img/gym/s${t + 1}.webp?v=2`;
 function rankBadge(t, div, uid, lvl) {
   return `<img class="rk-gym" src="${gymImg(t)}" alt="" draggable="false">`;
 }
@@ -9991,7 +10004,7 @@ function gymReel(k) {
     const lab = st === 'past' ? 'Erreicht' : st === 'now' ? 'Dein Gym' : 'Als Nächstes';
     s += `<figure class="gr-s gr-${st}" data-t="${t}" data-rt="${R.id}" aria-label="${esc(R.g || R.n)}, ${lab}">
       <span class="gr-pic"><img class="rk-gym" src="${gymImg(t)}" alt="" draggable="false">${st === 'next' ? `<span class="gr-lock">${icon('lock-simple')}<b>noch ${fmt(need)} LP</b></span>` : ''}</span>
-      <figcaption><small>${lab} · ${esc(R.n)}</small><b>${esc(R.g || '')}</b></figcaption></figure>`;
+      <figcaption><small>${lab} · ${esc(R.n)}</small><b>${esc(R.g || '')}</b>${t && st !== 'next' ? `<button class="gr-bau" data-act="gym-bau" data-t="${t}">Umbau ansehen</button>` : ''}</figcaption></figure>`;
   }
   const dots = Array.from({ length: last + 1 }, (_, t) => `<button class="gr-d${t === cur ? ' on' : ''}" data-gt="${t}" aria-label="${esc(RANKS[t].g || RANKS[t].n)} ansehen"></button>`).join('');
   return `<span class="gr" data-cur="${cur}"><span class="gr-track">${s}</span><span class="gr-dots">${dots}</span></span>`;
@@ -10085,26 +10098,118 @@ function rankAfterRender() {
   if (seen && seen.i === idx) return;
   try { localStorage.setItem('np:rank', JSON.stringify({ i: idx, b: Math.max(idx, (seen && seen.b) || 0) })); } catch (e) {}
   if (!seen) return;
-  if (idx > seen.b) rankCelebrate(R.k);
+  if (idx > seen.b) rankCelebrate(R.k, R.k.t > Math.floor(seen.b / 3));
   else toast(idx > seen.i ? `Zurück auf ${rankName(R.k)}` : `Abgestiegen auf ${rankName(R.k)}. Mit Training holst du dir den Rang zurück.`);
 }
-/* Ruhig und klar: das Gym kommt herein, darunter Rang und Stufe. Gibt es zu einem Rang ein Video (RANK_VID), läuft es statt des Bildes. */
-const RANK_VID = {};   // z. B. { 5: 'img/gym/v6.mp4' }, t = Nummer des Rangs ab 0
-function rankCelebrate(k) {
+/* ---------- Gym-Ausbau beim Aufstieg ----------
+   Der alte Raum wird ausgeräumt, die Fläche wächst, die neuen Wände fahren hoch, die Geräte kommen herein.
+   Bilder je Gym: s = fertig, e = leerer Raum, k = welches Gerät wo steht, f und q = Einbauten ohne Geräte davor. Maße und Geräte stehen in GYM_BAU. */
+const GYM_BAU = {"1":{"h":1069,"p":[[550,3],[12,218],[13,743],[13,744],[13,797],[540,1057],[1072,802],[1072,739],[1072,738],[1075,222],[540,524],[50,758],[540,1000],[1032,754]],"o":[[1,456,362,616,619,592,535,"g"],[2,166,637,701,955,928,433,"d"],[3,575,503,961,809,782,767,"d"],[4,600,700,815,865,835,710,"d"]]},"2":{"h":960,"p":[[562,2],[4,226],[6,645],[6,646],[6,691],[540,949],[1072,689],[1072,646],[1072,645],[1074,227],[540,413],[32,658],[540,904],[1041,653]],"o":[[1,455,254,629,507,480,541,"g"],[2,179,342,483,656,629,321,"d"],[3,85,486,197,681,654,141,"d"],[4,581,102,902,326,299,741,"w"],[5,458,432,760,684,681,614,"d"],[6,461,521,866,865,838,664,"d"],[7,861,486,1012,693,666,935,"g"]]},"3":{"h":883,"p":[[546,2],[5,231],[22,583],[22,584],[22,623],[539,863],[1077,614],[1077,584],[1077,583],[1077,235],[540,340],[27,589],[540,841],[1048,587]],"o":[[1,32,423,187,624,595,116,"g"],[2,174,190,477,586,569,320,"d"],[3,305,433,499,603,576,388,"d"],[4,132,527,383,738,711,261,"d"],[5,369,631,501,769,742,434,"d"],[6,455,195,595,419,395,531,"g"],[7,459,338,687,560,533,572,"d"],[8,594,317,839,545,518,712,"d"],[9,683,372,1005,690,663,843,"d"],[10,574,84,1005,517,516,789,"r"]]},"4":{"h":882,"p":[[548,2],[4,258],[15,582],[15,583],[16,618],[538,864],[1077,609],[1077,582],[1077,581],[1077,256],[540,344],[25,585],[540,841],[1053,582]],"o":[[1,21,374,176,620,593,108,"g"],[2,158,248,462,613,587,303,"d"],[3,419,143,651,453,424,538,"d"],[4,624,330,944,560,557,796,"d"],[5,926,372,1047,615,588,980,"d"],[6,543,459,765,604,586,651,"d"],[7,291,564,563,752,725,426,"d"],[8,423,578,707,843,816,565,"h",[156,451,685,452,688,453,768,454,776,537,817,677,743,680,660]],[9,734,528,948,716,689,840,"d"],[10,129,135,948,472,471,538,"r"]]},"5":{"h":816,"p":[[542,1],[3,277],[3,477],[3,478],[3,511],[538,800],[1076,505],[1076,472],[1076,471],[1074,276],[540,193],[22,477],[538,765],[1057,478]],"o":[[1,10,354,106,509,482,63,"g"],[2,73,261,274,519,492,170,"d"],[3,217,184,413,440,415,308,"d"],[4,373,191,529,386,359,448,"d"],[5,439,157,596,345,327,511,"d"],[6,500,126,648,321,295,572,"d"],[7,627,152,849,430,404,741,"d"],[8,835,284,924,408,407,871,"g"],[9,769,355,987,555,528,877,"h",[140,794,411,795,412,796,457,798,469,894,525,954,509,960,487]],[10,909,340,1026,491,465,967,"h",[95,934,402,940,404,941,440,982,466,993,455,995,411,1000,404]],[11,963,346,1068,508,481,1014,"h",[111,988,471,1010,482,1016,482,1034,475,1037,473,1038,469,1041,469]],[12,465,342,703,538,515,582,"d"],[13,379,401,522,547,520,449,"d"],[14,227,433,341,618,591,288,"d"],[15,300,472,447,669,642,372,"d"],[16,371,563,466,697,670,407,"g"],[17,487,492,688,733,706,588,"d"],[18,663,514,806,645,618,731,"d"]]},"6":{"h":783,"p":[[542,1],[33,260],[32,421],[8,433],[1,473],[536,766],[1077,470],[1072,428],[1044,419],[1043,262],[538,161],[42,429],[537,702],[1029,428]],"o":[[1,116,322,262,459,436,180,"d"],[2,458,115,589,260,236,528,"d"],[3,29,307,130,460,433,82,"g"],[4,947,306,1042,457,430,987,"g"],[5,578,110,851,401,374,712,"d"],[6,480,250,591,358,342,537,"d"],[7,561,306,669,401,387,613,"d"],[8,642,333,750,451,424,692,"d"],[9,300,295,414,457,430,368,"d"],[10,392,267,508,399,390,452,"d"],[11,385,375,489,506,483,448,"d"],[12,484,349,574,434,420,527,"d"],[13,466,416,582,551,525,527,"d"],[14,549,384,666,516,489,599,"d"],[15,841,285,952,388,386,901,"d"],[16,166,390,319,514,487,242,"d"],[17,214,434,359,539,513,285,"d"],[18,261,461,406,567,541,334,"d"],[19,310,489,445,598,569,382,"d"],[20,360,544,449,624,597,414,"d"],[21,440,504,516,593,575,471,"d"],[22,408,585,576,708,681,491,"d"],[23,493,564,635,674,647,562,"d"],[24,546,545,664,646,621,603,"d"],[25,604,467,762,626,599,688,"d"],[26,696,436,824,579,552,751,"d"],[27,761,405,878,549,523,819,"d"],[28,815,382,932,518,492,872,"d"],[29,881,361,987,488,461,927,"d"]]},"7":{"h":775,"p":[[539,1],[31,264],[29,405],[8,418],[1,466],[536,760],[1077,463],[1071,417],[1043,403],[1044,265],[540,163],[35,416],[536,698],[1037,415]],"o":[[1,24,313,113,452,425,74,"g"],[2,77,283,175,446,419,134,"d"],[3,152,271,268,400,381,213,"d"],[4,223,235,339,362,341,282,"d"],[5,293,170,395,321,304,347,"d"],[6,368,163,470,289,270,418,"d"],[7,422,87,560,264,243,490,"d"],[8,491,64,591,198,186,540,"g"],[9,556,130,691,259,250,623,"d"],[10,504,218,604,301,290,550,"d"],[11,456,261,552,351,336,503,"d"],[12,387,276,507,401,376,447,"d"],[13,334,308,456,423,409,393,"d"],[14,264,344,388,480,460,327,"d"],[15,152,389,280,536,508,222,"d"],[16,246,456,429,608,588,342,"d"],[17,382,542,464,642,615,423,"d"],[18,347,418,457,517,503,402,"d"],[19,406,452,530,557,532,463,"d"],[20,464,381,517,458,445,503,"d"],[21,488,412,610,515,492,555,"d"],[22,514,240,711,378,377,617,"g"],[23,607,371,711,478,448,654,"d"],[24,666,334,782,416,410,715,"d"],[25,968,306,1047,448,421,996,"g"],[26,731,483,813,556,530,770,"d"],[27,631,502,762,603,576,697,"d"],[28,681,487,807,578,551,744,"d"],[29,781,417,875,515,493,817,"d"],[30,788,400,911,494,468,846,"d"],[31,521,508,626,602,596,574,"d"],[32,604,530,668,607,595,626,"d"],[33,543,584,659,687,660,589,"d"],[34,435,570,519,673,646,486,"d"],[35,486,549,571,623,618,534,"d"],[36,493,615,566,699,672,530,"g"],[37,713,223,873,392,366,792,"h",[102,738,353,768,367,791,352,835,347,838,313,846,299,847,275]],[38,834,291,995,462,436,913,"h",[100,859,427,885,437,912,421,929,422,953,416,956,414,969,396]],[39,807,241,947,430,404,877,"h",[107,834,392,842,405,875,392,884,380,885,358,888,353,920,338]],[40,677,153,944,353,331,809,"h",[127,702,228,714,328,752,324,828,248,842,250,843,305,918,266]],[41,490,263,738,512,485,613,"h",[160,515,394,516,421,517,422,632,486,639,432,640,370,712,326]],[42,686,391,855,557,530,771,"h",[64,718,447,719,477,720,477,721,478,827,531,828,517,829,489]]]},"8":{"h":773,"p":[[542,1],[32,263],[31,406],[9,417],[1,465],[536,757],[1077,456],[1072,411],[1042,400],[1042,264],[540,162],[32,417],[537,696],[1030,415]],"o":[[1,559,98,613,173,172,577,"d"],[2,596,117,653,195,194,614,"d"],[3,634,141,695,212,211,653,"d"],[4,439,163,516,236,209,467,"d"],[5,473,213,628,341,340,548,"d"],[6,449,326,543,397,396,495,"d"],[7,25,316,109,451,424,73,"g"],[8,77,270,200,439,416,137,"d"],[9,170,263,265,403,386,212,"d"],[10,276,266,388,359,336,332,"d"],[11,226,336,323,440,426,271,"d"],[12,280,367,363,469,456,324,"d"],[13,326,406,437,503,488,380,"d"],[14,116,423,177,490,461,152,"d"],[15,162,396,258,513,486,213,"d"],[16,219,435,329,549,522,276,"d"],[17,269,476,365,584,557,325,"d"],[18,330,499,400,612,585,372,"d"],[19,380,522,429,623,600,408,"g"],[20,396,450,503,531,524,447,"d"],[21,564,460,661,549,527,610,"d"],[22,619,438,708,525,504,656,"d"],[23,666,393,749,503,481,703,"d"],[24,708,358,794,477,458,747,"d"],[25,743,347,841,451,432,791,"d"],[26,706,406,920,594,567,807,"d"],[27,652,509,743,614,587,699,"d"],[28,626,176,737,307,283,687,"d"],[29,671,195,780,327,302,725,"d"],[30,707,246,794,347,321,758,"d"],[31,740,234,845,350,340,792,"d"],[32,785,253,880,377,359,828,"d"],[33,815,272,900,406,379,864,"d"],[34,881,268,996,467,440,936,"d"],[35,867,384,953,437,436,919,"d"],[36,973,312,1047,447,420,997,"g"],[37,489,60,585,151,150,537,"g"],[38,372,141,459,244,231,421,"g"],[39,364,43,693,271,247,541,"o"],[40,213,134,511,325,324,374,"o"],[41,318,237,744,499,473,530,"h",[207,343,378,529,474,594,437,610,447,657,423,660,408,718,364]],[42,389,463,593,661,634,492,"h",[105,420,627,451,634,532,588,542,583,565,576,566,559,567,527]],[43,463,523,655,699,672,557,"h",[113,489,658,517,669,557,673,572,665,622,642,623,597,628,577]]]},"9":{"h":828,"p":[[540,1],[32,249],[32,484],[6,493],[1,530],[537,820],[1077,528],[1071,489],[1037,480],[1040,248],[540,219],[54,497],[537,759],[1026,494]],"o":[[1,399,72,530,246,241,471,"g"],[2,505,106,612,287,272,545,"g"],[3,401,221,560,363,335,488,"d"],[4,550,225,629,336,312,595,"d"],[5,602,205,699,368,344,646,"g"],[6,642,174,816,436,407,728,"h",[205,667,348,669,348,671,369,680,385,699,400,729,408,790,400]],[7,773,296,866,446,429,808,"g"],[8,479,305,673,464,463,579,"d"],[9,218,251,452,443,428,335,"d"],[10,107,327,247,540,513,183,"d"],[11,218,431,369,607,589,293,"d"],[12,276,527,405,653,626,351,"d"],[13,372,539,505,708,681,449,"d"],[14,476,573,599,764,737,534,"g"],[15,570,573,704,709,682,624,"d"],[16,614,520,769,671,644,690,"d"],[17,698,457,836,632,605,763,"d"],[18,750,432,898,597,570,824,"d"],[19,824,435,902,521,502,865,"d"],[20,841,375,984,484,482,907,"d"],[21,879,456,984,562,535,922,"d"],[22,345,347,743,590,565,541,"h",[189,370,474,410,498,413,513,544,565,672,511,674,486,712,468]],[23,99,89,515,456,455,306,"r"]]}};
+const GB_T = 3.7;
+function gymBau(cv, a, b, tex, box) {
+  const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (!gl) return null;
+  const VS = 'attribute vec4 a;uniform vec4 v;varying vec2 u;varying vec2 q;void main(){u=a.zw;q=a.xy;gl_Position=vec4((a.x+v.x)*v.z-1.,1.-(a.y+v.y)*v.w,0.,1.);}';
+  const FS = 'precision highp float;varying vec2 u;uniform sampler2D s,k;uniform vec4 c;uniform vec2 z;uniform float m;uniform vec2 l[7];'
+    + 'float ln(vec2 p){float y=1e3;for(int i=0;i<6;i++){vec2 a=l[i],b=l[i+1];if(p.x>=a.x&&p.x<b.x)y=mix(a.y,b.y,(p.x-a.x)/(b.x-a.x));}return y;}'
+    + 'void main(){'
+    + 'if(m<.5){gl_FragColor=texture2D(s,u)*c.a;return;}'                                               // ganzes Bild
+    + 'if(m<2.5){vec2 p=vec2(u.x,u.y+c.x);float y=ln(p);if(y>9.)discard;gl_FragColor=texture2D(s,u)*smoothstep(0.,1.,(y-p.y)*z.y+.5)*c.a;return;}'   // Wände
+    + 'vec4 g=texture2D(k,u);float i=floor(texture2D(k,(floor(u*z)+.5)/z).r*51.+.5);if(abs(i-c.x)>.5)discard;if(c.z>0.){float y=ln(vec2(u.x,u.y+c.z));if(u.y+c.z>y)discard;}'
+    + 'gl_FragColor=texture2D(s,u)*mix(smoothstep(.12,.88,g.g),g.b,c.y)*c.a;}';                          // ein Gerät
+  const FS2 = 'precision highp float;varying vec2 u;varying vec2 w;uniform sampler2D s,t;uniform vec4 c;void main(){gl_FragColor=mix(texture2D(s,u),texture2D(t,w),c.x)*c.a;}';
+  const VS2 = 'attribute vec2 a;attribute vec4 b;uniform vec4 v;varying vec2 u;varying vec2 w;void main(){u=b.xy;w=b.zw;gl_Position=vec4((a.x+v.x)*v.z-1.,1.-(a.y+v.y)*v.w,0.,1.);}';
+  const prog = (v, f, at) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error('Shader'); gl.attachShader(p, h); } at.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); const U = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const x = gl.getActiveUniform(p, i).name.replace('[0]', ''); U[x] = gl.getUniformLocation(p, x); } return { p, U }; };
+  const P1 = prog(VS, FS, ['a']), P2 = prog(VS2, FS2, ['a', 'b']), buf = gl.createBuffer(); let cur = null;
+  const mk = (im, pm) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pm); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  const W = 1080, G = [a, b].map((n, i) => { const d = GYM_BAU[n], H = d.h, q = {}; ['T', 'LT', 'WL', 'PL', 'LB', 'FB', 'RB', 'PR', 'WR', 'RT', 'Bk', 'Fl', 'Ff', 'Fr'].forEach((k, j) => { q[k] = [d.p[j][0] / W, d.p[j][1] / H]; });
+    // Unterkante der Wände: was darüber liegt, gehört zur Wand
+    const L = [[q.WL[0] - .003, q.WL[1]], q.WL, q.Fl, q.Bk, q.Fr, q.WR, [q.WR[0] + .003, q.WR[1]]]; for (let j = 1; j < 7; j++) if (L[j][0] <= L[j - 1][0]) L[j] = [L[j - 1][0] + 1e-4, L[j][1]];
+    return { n, H, h: H / W, q, L: new Float32Array(L.flat()), wall: Math.max(q.Bk[1] - q.T[1], q.Fl[1] - q.LT[1]) + .03, s: mk(tex[i].s, true), e: mk(tex[i].e, true), k: mk(tex[i].k, false), f: tex[i].f && mk(tex[i].f, true), qk: tex[i].q && mk(tex[i].q, false), o: d.o.map(o => ({ i: o[0], x0: o[1] / W, y0: o[2] / H, x1: o[3] / W, y1: o[4] / H, by: o[5] / H, bx: o[6] / W, t: o[7], d: o[8] && o[8][0] / H, l: o[8] && new Float32Array(o[8].slice(1).map((v, i) => i % 2 ? v / H : v / W)) })) }; });
+  const [A, B] = G, cl = x => x < 0 ? 0 : x > 1 ? 1 : x, io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out = x => 1 - Math.pow(1 - x, 3), sm = x => x * x * (3 - 2 * x), mix = (p, q, t) => p + (q - p) * t;
+  const back = (x, s = 1.2) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2), seg = (t, a, d) => cl((t - a) / d);
+  // Reihenfolge: hinten zuerst, dann in einer Welle nach vorn
+  const wave = (g, t0, span) => { const neu = t0 > 1, l = g.o.slice().sort((p, q) => p.by - q.by), w = l.filter(o => !'rho'.includes(o.t)), n = Math.max(1, w.length - 1), h = l.filter(o => o.t === 'h'); w.forEach((o, i) => { o.at = t0 + span * Math.pow(i / n, .9); }); h.forEach((o, i) => { o.at = neu ? T.auf + .34 + .3 * i / h.length : t0 + span * .5 + .05 * i; }); l.forEach(o => { if (o.t === 'r') o.at = t0 + (neu ? span + .22 : 0); if (o.t === 'o') o.at = t0 + (neu ? span : 0); }); return h.concat(l.filter(o => o.t !== 'h')); };
+  const T = { aus: .32, ab: .82, fl: 1.12, auf: 1.52, ein: 2.02 }, OA = wave(A, T.aus, Math.min(.42, .07 * A.o.length)), OB = wave(B, T.ein, Math.min(.98, .1 * B.o.length));
+  const sA0 = Math.min(1, B.h / A.h), VW = cv.width, VH = cv.height, unit = box.w * VW;  // box: Lage des Bildes auf der Fläche (Anteile der Breite)
+  let view; const use = p => { if (cur !== p) { gl.useProgram(p.p); cur = p; } gl.uniform4f(p.U.v, view[0], view[1], view[2], view[3]); };
+  const bind = (u, t, n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, n); };
+  const quad = (g, f, x0, y0, x1, y1, tex, mode, c, sh, li) => { // f: Lage {x,y,s}; Koordinaten im Bild 0..1
+    use(P1); const X = x => f.x + x * f.s, Y = y => f.y + y * g.h * f.s, D = sh || ((x, y) => [x, y]), v = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => { const [p, q] = D(x, y); return [X(p), Y(q), x, y]; }).flat();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STREAM_DRAW); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    bind(P1.U.s, tex, 0); bind(P1.U.k, li ? g.qk : g.k, 1); gl.uniform1f(P1.U.m, mode); gl.uniform4f(P1.U.c, c[0], c[1], c[2], c[3]); gl.uniform2f(P1.U.z, W, g.H); if (mode === 2 || c[2]) gl.uniform2fv(P1.U.l, li || g.L); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  const FLOOR = [['PL', 'Bk', 'Ff', 'PR'], ['PL', 'Ff', 'LB', 'FB'], ['Ff', 'PR', 'FB', 'RB']];
+  const slab = (fa, fb, m, mt, al) => { use(P2); const v = [], N = 10, at = (g, q, x, y) => { const p = q.map(k => g.q[k]), b = i => mix(mix(p[0][i], p[1][i], x), mix(p[2][i], p[3][i], x), y); return [b(0), b(1)]; };
+    for (const q of FLOOR) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const c = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; for (const [x, y] of c) { const p = at(A, q, x / N, y / N), r = at(B, q, x / N, y / N); v.push(mix(fa.x + p[0] * fa.s, fb.x + r[0] * fb.s, m), mix(fa.y + p[1] * A.h * fa.s, fb.y + r[1] * B.h * fb.s, m), p[0], p[1], r[0], r[1]); } }
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STREAM_DRAW); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
+    bind(P2.U.s, A.e, 0); bind(P2.U.t, B.e, 1); gl.uniform4f(P2.U.c, mt, 0, 0, al); gl.drawArrays(gl.TRIANGLES, 0, v.length / 6); };
+  const mid = (g, f) => [f.x + (g.q.Fl[0] + g.q.Fr[0]) / 2 * f.s, f.y + (g.q.Bk[1] + g.q.Ff[1]) / 2 * g.h * f.s];
+  function obj(g, f, o, dy, sx, sy, land, al) { if (al <= 0 || sy <= .002) return; const px = o.bx, py = o.by; quad(g, f, o.x0, o.y0, o.x1, o.y1, g.s, 3, [o.i, land, 0, al], (x, y) => [px + (x - px) * sx, py + (y - py) * sy - dy / g.h]); }
+  const heb = (g, f, o, d, land, al) => { if (al > 0) quad(g, f, o.x0, o.y0, o.x1, o.y1, g.f, 3, [o.i, land, Math.max(1e-5, d), al], (x, y) => [x, y + d], o.l); }; // Einbau fährt aus dem Boden
+  function draw(t) {
+    gl.viewport(0, 0, VW, VH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    // Kamera: fährt beim Umbau ein Stück zurück und setzt sich dann
+    const fb = { x: 0, y: 0, s: 1 }, z = 1 - .035 * Math.sin(Math.PI * io(seg(t, .5, 2.3))), cx = .5, cy = B.h * .6;
+    view = [box.x / box.w / z + (cx / z - cx), box.y / box.w / z + (cy / z - cy), 2 * unit * z / VW, 2 * unit * z / VH];
+    const fa0 = { x: (1 - sA0) / 2, y: B.h - A.h * sA0, s: sA0 }, sA1 = sA0 * .8, mb = mid(B, fb), f1 = { x: 0, y: 0, s: sA1 }, m1 = mid(A, f1); f1.x = mb[0] - m1[0]; f1.y = mb[1] - m1[1];
+    const cz = io(seg(t, .55, .85)), fa = { x: mix(fa0.x, f1.x, cz), y: mix(fa0.y, f1.y, cz), s: mix(fa0.s, f1.s, cz) }, ein = seg(t, 0, .22);
+    const m = io(seg(t, T.fl, .72)), wa = 1 - Math.pow(seg(t, T.ab, .5), 2) * (3 - 2 * seg(t, T.ab, .5)), wt = seg(t, T.auf, .72), wb = wt <= 0 ? 0 : back(wt, .9);
+    if (t < T.fl) { slab(fa, fb, 0, 0, ein); if (wa > 0) quad(A, fa, -.001, 0, 1.001, 1, A.e, 2, [(1 - wa) * A.wall, 0, 0, ein], (x, y) => [x, y + (1 - wa) * A.wall]); }
+    else { slab(fa, fb, m, sm(seg(t, T.fl + .1, .5)), 1); if (wa > 0) quad(A, fa, -.001, 0, 1.001, 1, A.e, 2, [(1 - wa) * A.wall, 0, 0, 1], (x, y) => [x, y + (1 - wa) * A.wall]);
+      if (wb > 0) quad(B, fb, -.001, 0, 1.001, 1, B.e, 2, [(1 - wb) * B.wall, 0, 0, 1], (x, y) => [x, y + (1 - wb) * B.wall]); }
+    for (const o of OA) { const p = seg(t, o.at, .36); if (p >= 1) continue; const e = p * p * p; // hebt ab und ist weg
+      if (o.t === 'h') heb(A, fa, o, o.d * p * p, 1 - seg(p, 0, .3), ein); else if (o.t === 'r') obj(A, fa, o, 0, 1, 1, 1, ein * (1 - sm(p))); else if (o.t === 'g') obj(A, fa, o, 0, 1 - .12 * e, 1 - sm(p), 1 - seg(p, 0, .5), ein * (1 - seg(p, .75, .25))); else obj(A, fa, o, .17 * e * 1.1, 1, 1 + .05 * Math.sin(Math.PI * p), 1 - seg(p, 0, .35), ein * (1 - sm(seg(p, .5, .5)))); }
+    for (const o of OB) { const q = t - o.at; if (q <= 0) continue;
+      if (o.t === 'h') { const p = seg(q, 0, .6), e = back(p, .8); heb(B, fb, o, o.d * (1 - e), sm(seg(p, .75, .25)), 1); }
+      else if (o.t === 'r') obj(B, fb, o, 0, 1, 1, 1, sm(seg(q, 0, .5)));
+      else if (o.t === 'g') { const p = seg(q, 0, .52), e = back(p, 1.1); obj(B, fb, o, 0, mix(.86, 1, out(p)), Math.max(0, e), sm(seg(p, .45, .5)), seg(p, 0, .12)); }
+      else if (o.t === 'w') { const p = seg(q, 0, .42), e = back(p, 1.4); obj(B, fb, o, 0, mix(.7, 1, e), mix(.7, 1, e), sm(seg(p, .5, .5)), seg(p, 0, .4)); }
+      else { const F = .3, p = seg(q, 0, F), r = seg(q, F, .34), hop = r > 0 && r < 1 ? .012 * Math.sin(Math.PI * cl(r / .62)) * (r < .62 ? 1 : 0) : 0, sq = r > 0 ? 1 - .055 * Math.exp(-5 * r) * Math.cos(r * 9) * (1 - r) : 1 + .03 * p; obj(B, fb, o, .14 * (1 - p * p) + hop, 1 + (1 - sq) * .35, sq, r > 0 ? sm(cl(.35 + r * 1.3)) : .35 * seg(p, .7, .3), sm(seg(p, 0, .45))); } }
+    const zu = seg(t, GB_T - .3, .22); if (zu > 0) quad(B, fb, 0, 0, 1, 1, B.s, 0, [0, 0, 0, sm(zu)]);
+    const an = 1 - seg(t, .16, .16); if (an > 0 && t < T.aus) quad(A, fa, 0, 0, 1, 1, A.s, 0, [0, 0, 0, ein * an]);
+  }
+  return { draw, ende: () => { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
+}
+/* Ruhig und klar: Beim neuen Gym wird sichtbar umgebaut (gymBau), bei einer neuen Stufe kommt das Bild herein. show = Umbau von der Rangseite aus noch einmal ansehen */
+function rankCelebrate(k, bau, show) {
   const T = RANKS[k.t], old = document.getElementById('rkCeleb'); if (old) old.remove();
   const el = document.createElement('div'), first = k.top || k.div === 0;
-  el.id = 'rkCeleb'; el.className = 'rkc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'rkc-t');
+  bau = bau && k.t > 0 && !reduce;
+  el.id = 'rkCeleb'; el.className = 'rkc' + (bau ? ' bau' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'rkc-t');
   el.innerHTML = `<div class="rkc-in">
-    <p class="rkc-eb">${first ? 'Neuer Rang' : 'Aufgestiegen'}</p><h2 id="rkc-t">${esc(rankName(k))}</h2>
-    <div class="rkc-stage">${RANK_VID[k.t] ? `<video class="rkc-pic" src="${RANK_VID[k.t]}" autoplay muted playsinline poster="${gymImg(k.t)}"></video>` : `<img class="rkc-pic" src="${gymImg(k.t)}" alt="">`}</div>
+    <p class="rkc-eb">${show ? `Gym ${k.t + 1} von ${RANKS.length}` : first ? 'Neuer Rang' : 'Aufgestiegen'}</p><h2 id="rkc-t">${esc(show ? T.n : rankName(k))}</h2>
+    <div class="rkc-stage"><img class="rkc-pic" src="${gymImg(k.t)}" alt=""></div>
     <p class="rkc-g">${esc(T.g || '')}</p>
-    ${k.top ? '' : `<div class="rkc-steps" role="img" aria-label="Stufe ${k.div + 1} von 3">${[0, 1, 2].map(i => `<i class="${i <= k.div ? 'on' : ''}"></i>`).join('')}</div>`}
-    <p class="rkc-p">${k.top ? 'Ganz oben angekommen. Jetzt heißt es: halten.' : `Noch ${fmt(k.size - k.inDiv)} LP bis ${esc(nextName(k))}.`}</p>
-    <button class="btn rkc-btn" data-act="rank-celeb-close">Weiter</button></div>`;
+    ${show || k.top ? '' : `<div class="rkc-steps" role="img" aria-label="Stufe ${k.div + 1} von 3">${[0, 1, 2].map(i => `<i class="${i <= k.div ? 'on' : ''}"></i>`).join('')}</div>`}
+    <p class="rkc-p">${show ? 'So ist aus deinem letzten Gym dieses geworden.' : k.top ? 'Ganz oben angekommen. Jetzt heißt es: halten.' : `Noch ${fmt(k.size - k.inDiv)} LP bis ${esc(nextName(k))}.`}</p>
+    <button class="btn rkc-btn" data-act="rank-celeb-close">${show ? 'Schließen' : 'Weiter'}</button></div>`;
   el.addEventListener('keydown', e => { if (e.key === 'Escape') el.remove(); });
   stageEl().appendChild(el);
   requestAnimationFrame(() => el.classList.add('on'));
-  setTimeout(() => { const b = el.querySelector('.rkc-btn'); if (b) b.focus(); }, 300);
+  const fokus = () => { const b = el.querySelector('.rkc-btn'); if (b && el.isConnected) b.focus({ preventScroll: true }); };
+  if (bau) gymBauPlay(el, k.t, fokus); else setTimeout(fokus, 300);
+}
+const bauTex = t => ['s', 'e', 'k'].concat(GYM_BAU[t + 1].o.some(o => o[7] === 'h') ? ['f', 'q'] : []).map(c => [c, c === 's' ? gymImg(t) : `img/gym/${c}${t + 1}.webp?v=1`]);
+const bauLoad = t => Promise.all(bauTex(t).map(([c, u]) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok([c, i]); i.onerror = no; i.src = u; }))).then(Object.fromEntries);
+/* Spielt den Umbau vom vorigen Gym zu Gym t. Tippen springt ans Ende. Klappt etwas nicht, steht einfach das fertige Bild da */
+async function gymBauPlay(el, t, fertig) {
+  const st = el.querySelector('.rkc-stage'), pic = el.querySelector('.rkc-pic'); let G = null, cv = null, raf = 0, aus = false;
+  const ende = () => { if (aus) return; aus = true; cancelAnimationFrame(raf); el.removeEventListener('click', tipp, true); el.classList.add('da', 'fix'); fertig(); setTimeout(() => { if (cv) cv.remove(); if (G) G.ende(); }, 420); };
+  const tipp = e => { e.preventDefault(); e.stopPropagation(); if (G) try { G.draw(GB_T); } catch (x) {} ende(); };
+  el.addEventListener('click', tipp, true);
+  try {
+    const tex = await Promise.race([Promise.all([bauLoad(t - 1), bauLoad(t)]), new Promise((ok, no) => setTimeout(no, 5000))]);
+    if (aus || !el.isConnected) return;
+    const W = st.clientWidth, H = pic.offsetHeight, r = GYM_BAU[t + 1].h / 1080, w = Math.min(pic.offsetWidth, H / r), L = Math.round(w * .1), O = Math.round(w * .2), U = Math.round(w * .07), d = Math.min(3, devicePixelRatio || 1);
+    const cw = Math.round(w + 2 * L), ch = Math.round(w * r + O + U);
+    cv = document.createElement('canvas'); cv.className = 'rkc-cv'; cv.width = Math.round(cw * d); cv.height = Math.round(ch * d);
+    cv.style.cssText = `width:${cw}px;height:${ch}px;left:${(W - w) / 2 - L}px;top:${(H - w * r) / 2 - O}px`;
+    G = gymBau(cv, t, t + 1, tex, { x: L / cw, y: O / cw, w: w / cw }); if (!G) throw 0;
+    cv.addEventListener('webglcontextlost', ende); G.draw(0); st.appendChild(cv);
+    let z = 0, alt = 0;
+    const lauf = n => { if (aus) return; if (!el.isConnected) { aus = true; G.ende(); return; } if (alt) z += Math.min(50, n - alt) / 1000; alt = n; G.draw(Math.min(z, GB_T)); if (z > GB_T - .75) el.classList.add('da'); if (z >= GB_T) ende(); else raf = requestAnimationFrame(lauf); };
+    raf = requestAnimationFrame(lauf);
+  } catch (e) { ende(); }
 }
 
 function fortAll() {
@@ -10576,7 +10681,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && e.target.id === 'wzSearch' && e.target.value.trim()) { const f = $('#wzCard .tr-row, #wzCard .wz-rec .pchip'); if (f) { e.preventDefault(); f.click(); } }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); Cal.push(); Sync.then(() => { inboxCheck(true); Backup.auto(); }); watchBurnCheck(); AppVer.check(); } });
-const IMG_ALL = () => [...new Set(Object.values(MEAL_ART).concat(DISH_ART.map(x => x[1]), ['shaker', 'ricecakes', 'plate']))].map(artUrl).concat(RANKS.map((_, t) => gymImg(t)));
+const IMG_ALL = () => [...new Set(Object.values(MEAL_ART).concat(DISH_ART.map(x => x[1]), ['shaker', 'ricecakes', 'plate']))].map(artUrl).concat(RANKS.map((_, t) => gymImg(t)), RANKS.flatMap((_, t) => bauTex(t).map(x => x[1]).slice(1)));
 // alle Zeichnungen der Gerichte und die Gyms im Hintergrund holen, damit sie auch ohne Netz da sind
 setTimeout(() => { try { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(reg => { if (reg.active) reg.active.postMessage({ warm: IMG_ALL() }); }); } catch (e) {} }, 8000);
 /* Neue Version der App: beim Zurückkommen in die App prüfen und dann neu laden, damit immer der neueste Stand läuft */
