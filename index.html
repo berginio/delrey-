@@ -7230,8 +7230,11 @@ const Sync = {
       const g = await Backup.room(), id = g.id;
       let st = this.st(), res, O = null;
       const first = !(st.hist && st.hist.length), moved = !first && !!st.id && st.id !== id, sent = moved ? null : st.sent || null;
-      try { res = await Watch.req('GET', '/gists/' + id, undefined, g.token, moved || first ? '' : (sent && sent.etag) || st.etag || ''); }
-      catch (e) { if (e && e.status === 404) Backup.roomGone(); throw e; }
+      const tag = moved || first ? '' : (sent && sent.etag) || st.etag || '';
+      try {
+        try { res = await Watch.req('GET', '/gists/' + id, undefined, g.token, tag); }
+        catch (e) { if (!tag || (e && e.status)) throw e; res = await Watch.req('GET', '/gists/' + id, undefined, g.token); }   // klappt die Nachfrage „nur bei Änderung“ nicht, ganz laden
+      } catch (e) { if (e && e.status === 404) Backup.roomGone(); throw e; }
       const R = res.same ? null : await this.parse(res.data), mine = res.same && sent && sent.etag;
       if (moved && st.id === WATCH_GIST && R && R.from) O = await this.parse(await Watch.api('GET', '/gists/' + WATCH_GIST, undefined, g.token).catch(e => { if (e.status === 404) return null; throw e; }));
       if (sheet()) return false;
