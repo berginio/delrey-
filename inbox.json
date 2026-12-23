@@ -683,6 +683,12 @@
    "d": "2026-12-23",
    "slot": "lunch",
    "code": "DR+ Schweinemedaillons im Speckmantel mit Käse überbacken, Kartoffelgratin und Baguette | 1110 kcal | E 75 | KH 82 | F 53 | 12:30"
+  },
+  {
+   "id": "2026-12-23-kaesenudeln",
+   "d": "2026-12-23",
+   "slot": "dinner",
+   "code": "DR+ Käsenudeln (große Portion) | 1100 kcal | E 46 | KH 112 | F 52 | 19:55"
   }
  ]
 }

@@ -4029,7 +4029,7 @@ function keepPastSlots(plan) {
     if (String(x.key).startsWith('pl_') || (S.prefs.mealPin && S.prefs.mealPin[S.today] && S.prefs.mealPin[S.today][x.id])) continue;
     const m = resolveMeal(o.key, S.prefs && S.prefs.taste, new Set()); if (!m) continue;
     const items = (o.items || []).filter(i => FOODS[i.food]);
-    Object.assign(x, { meal: { ...m, n: o.n || m.n, replaced: null }, key: o.key, items, tot: sumItems(items), t: o.t, time: toHHMM(o.t), kept: true });
+    Object.assign(x, { meal: { ...m, n: o.n || m.n, replaced: null }, key: o.key, items, tot: sumItems(items), ...(x.userMoved ? {} : { t: o.t, time: toHHMM(o.t) }), kept: true });   // eine verschobene Uhrzeit bleibt
     added = true;
   }
   if (added) { plan.slots.sort((a, b) => a.t - b.t); plan.tot = plan.slots.reduce((t, x) => add(t, x.tot), Z()); }
